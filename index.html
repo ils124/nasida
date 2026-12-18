@@ -333,11 +333,11 @@ confirm(){const r=S.in;if(!r)return head('불러온 기록')+'<div class="bd"><d
 done(){const r=S.in;if(REAL&&APP)return head('저장했어요')+`<div class="bd"><div class="card"><b class="big">오늘 받은 시술이 저장됐어요</b>${r.items.map(i=>`<span>${esc(nm(i))} ${esc(amt(i))}</span>`).join('')}</div></div><div class="ft"><button class="b p" data-a="tab" data-k="home">내 기록 보기</button></div>`;return head('저장했어요')+`<div class="bd"><div class="card"><b class="big">오늘 받은 시술이 저장됐어요</b>${r.items.map(i=>`<span>${esc(nm(i))} ${esc(amt(i))}</span>`).join('')}</div>${installBox(r)}</div><div class="ft"><button class="b p" data-a="tab" data-k="home">내 기록 보기</button></div>`},
 install(){return head('홈 화면에 추가하기')+`<div class="bd"><p>한 번만 하면 다음부터 앱처럼 바로 열려요.</p>${installBox(null)}</div>`},
 start(){const r=S.in,ios=S.os==='ios',SHARE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" style="vertical-align:-5px" aria-label="공유 버튼 모양"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M7 10.5H5.5V21h13V10.5H17"/></svg>';
- return `<div class="hd"><h2 class="logo">나시다<small>나의 시술 다이어리</small></h2></div><div class="bd"><div class="next"><span>처음 한 번만 해 주세요</span><strong>홈 화면에<br>나시다 만들기</strong><span class="s">${r?'오늘 받은 시술 기록도 함께 옮겨져요':'받은 시술과 다음 시기를 휴대폰에서 바로 볼 수 있어요'}</span></div>
+ return `<div class="hd"><h2 class="logo">나시다<small>나의 시술 다이어리</small></h2></div><div class="bd"><div class="next"><span>처음 한 번만 해 주세요</span><strong>홈 화면에<br>나시다 만들기</strong><span class="s">${r?(ios?'오늘 받은 시술 기록도 함께 옮겨져요':'오늘 받은 시술 기록은 저장했어요'):'받은 시술과 다음 시기를 휴대폰에서 바로 볼 수 있어요'}</span></div>
  ${r?`<div class="card"><span class="s">${dot(r.date)} · 마이미의원</span>${r.items.map(i=>`<span><b>${esc(nm(i))}</b> ${esc(amt(i))}</span>`).join('')}</div>`:''}
- <div class="card" style="gap:18px">${ios?steps([`화면의 <b>공유 버튼</b> ${SHARE} 을 눌러요<br><span class="s">안 보이면 <b>⋯</b> 를 먼저 눌러 주세요</span>`,'목록을 위로 올려 <b>홈 화면에 추가</b>를 눌러요<br><span class="s">안 보이면 「더 보기」를 눌러 주세요</span>','오른쪽 위 <b>추가</b>를 눌러요',`홈 화면에 생긴 <img src="icon-180.png" alt="나시다 아이콘" width="30" height="30" style="vertical-align:-9px;border-radius:7px"> 을 열어요`]):ask?'<button class="b p" data-a="setup">홈 화면에 설치하기</button>':steps(['오른쪽 위 <b>⋮</b> 를 눌러요','<b>홈 화면에 추가</b>를 눌러요','<b>설치</b>를 누르면 끝이에요'])}</div>
+ <div class="card" style="gap:18px">${ios?steps([`화면의 <b>공유 버튼</b> ${SHARE} 을 눌러요<br><span class="s">안 보이면 <b>⋯</b> 를 먼저 눌러 주세요</span>`,'목록을 위로 올려 <b>홈 화면에 추가</b>를 눌러요<br><span class="s">안 보이면 「더 보기」를 눌러 주세요</span>','오른쪽 위 <b>추가</b>를 눌러요',`홈 화면에 생긴 <img src="icon-180.png" alt="나시다 아이콘" width="30" height="30" style="vertical-align:-9px;border-radius:7px"> 을 열어요`]):ask?'<button class="b p" data-a="setup">홈 화면에 설치하기</button>':/SamsungBrowser/.test(navigator.userAgent)?steps(['아래쪽 <b>☰</b> 를 눌러요','<b>현재 페이지 추가</b>를 눌러요','<b>홈 화면</b>을 고르고 <b>추가</b>를 눌러요']):steps(['오른쪽 위 <b>⋮</b> 를 눌러요','<b>홈 화면에 추가</b>를 눌러요','<b>설치</b>를 누르면 끝이에요'])}</div>
  ${ios?'<p class="s">이미 만드셨나요? 홈 화면의 나시다를 열고 「QR 찍기」로 종이를 찍어 주세요.</p>':''}
- <button class="b" data-a="skip">${r?'설치 없이 기록만 저장하기':'나중에 할게요'}</button></div>`},
+ <button class="b" data-a="skip">${r&&ios?'설치 없이 기록만 저장하기':'나중에 할게요'}</button></div>`},
 privacy(){const L=[['저장하는 곳','시술 기록·메모·금액권 내역은 이 휴대폰 브라우저 안에만 있어요. 병원이나 다른 서버로 보내지 않아요.'],['병원 QR','시술, 날짜, 회차, 금액권 숫자만 들어 있어요. 이름·연락처·차트번호는 넣지 않아요.'],['종이 보관','QR 종이를 다른 사람이 찍으면 그날 받은 시술을 볼 수 있어요. 저장한 뒤에는 버려 주세요.'],['접속 기록','앱 화면을 불러올 때 사이트 운영 업체에 접속 주소(IP)가 남을 수 있어요.'],['지워지는 경우','인터넷 사용 기록을 지우거나, 앱을 삭제하거나, 휴대폰을 바꾸면 기록이 사라져요. 가끔 백업해 주세요.'],['참고용 기록','병원의 공식 진료기록이 아니에요. 홈케어와 다음 시기는 참고용이고, 의학적 판단은 진료로 확인해 주세요.']];
  return head('내 기록은 어디에 저장되나요?')+`<div class="bd">${L.map(x=>`<div class="card"><b class="big">${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`},
 form(){const f=S.form,t=T[f.t];return head(f.id?'기록 고치기':'직접 기록')+`<div class="bd">${f.id?`<div class="big">${t.name}</div>`:`<div class="lb">어떤 시술을 받았나요?</div><div class="chips">${groups(k=>k===f.t)}</div>`}
@@ -444,8 +444,9 @@ const fromLink=()=>{if(location.hash==='#start'){if(APP){clearHash();return fals
  if(!r){clearHash();open(r);return true}
  if(APP){clearHash();const c=r.r+r.date;if(used().includes(c)||seen(r).dup){draw();return true}markUsed(c);S.in=r;if(seen(r).other||seen(r).re){open(r);return true}A.add({});S.stack=[];draw();toast('병원에서 받은 기록을 저장했어요');return true}
  if(IOS){S.in=r;S.stack=[{s:'start'}];draw();return true}
- clearHash();open(r);return true};
-A.skip=()=>{const r=S.in;clearHash();try{localStorage.setItem('nasida.later','1')}catch{}S.stack=[];if(r&&IOS)open(r);else home('home')};
+ clearHash();if(MOBILE&&!D.items.length){S.in=r;A.add({});S.stack=[{s:'start'}];draw();return true}
+ open(r);return true};
+A.skip=()=>{const r=S.in;clearHash();try{localStorage.setItem('nasida.later','1')}catch{}S.stack=[];if(r&&IOS&&!seen(r).dup)open(r);else home('home')};
 addEventListener('hashchange',fromLink);
 addEventListener('appinstalled',()=>{ask=null;toast('홈 화면에 만들었어요');if(S.stack.at(-1)?.s==='start')home('home')});
 let dayNow=today();document.addEventListener('visibilitychange',()=>{if(document.hidden){camera(false);return}if(S.stack.at(-1)?.s==='scan'||dayNow!==today()&&!S.stack.length){dayNow=today();draw()}});
