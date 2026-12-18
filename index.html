@@ -153,6 +153,8 @@ const T={
  sb:{g:'보톡스',name:'스킨보톡스',unit:'',noAmt:true,next:fixed(3),video:'https://youtu.be/ecsgF_SGt1U'},
  wb:{g:'보톡스',name:'주름 보톡스',unit:'',noAmt:true,next:fixed(3)},
  mb:{g:'보톡스',name:'근육 보톡스',unit:'',noAmt:true,next:fixed(6)},
+ xtr:{g:'보톡스',name:'승모근 보톡스',unit:'',noAmt:true,kw:'어깨',next:fixed(6)},
+ xca:{g:'보톡스',name:'종아리 보톡스',unit:'',noAmt:true,kw:'다리',next:fixed(6)},
  hy:{g:'보톡스',name:'다한증 보톡스',unit:'',noAmt:true,next:fixed(null)},
  rh:{g:'스킨부스터',name:'리쥬란HB플러스',unit:'cc',next:inc(1)},
  rj:{g:'스킨부스터',name:'리쥬란',unit:'cc',next:inc(1)},
@@ -211,7 +213,7 @@ for(const[k,g,name,unit,a,b,kw]of[
  ['xde','리프팅','덴서티','샷',12,12,'density'],['xol','리프팅','올리지오','샷',6,6,'올리지오x oligio'],['xte','리프팅','텐써마','샷',6,6,'10thera'],['xxe','리프팅','세르프','샷',6,6,'xerf 쎄르프'],['xtc','리프팅','텐쎄라','샷',6,6,'10cera'],
  ['xin','리프팅','인모드','',1,3,'인모드fx 포르마 inmode'],['xon','리프팅','온다 리프팅','kJ',1,3,'onda'],['xtu','리프팅','튠페이스 · 튠라이너','',1,3,'tuneface'],['xem','리프팅','엠페이스','','w2',6,'emface'],
  ['xli','리프팅','리니어지 · 더블로','샷',1,3,'리니어펌 doublo 하이푸'],['xsl','리프팅','실리프팅','줄',12,12,'코그실 잼버실 모노실'],
- ['xtr','보톡스','승모근 보톡스','',6,6,'어깨'],['xca','보톡스','종아리 보톡스','',6,6,'다리'],['xlp','보톡스','입꼬리 · 입술 보톡스','',3,3,'립보톡스'],
+ ['xlp','보톡스','입꼬리 · 입술 보톡스','',3,3,'립보톡스'],
  ['xsc','스킨부스터','스컬트라','cc',1,0,'sculptra'],['xel','스킨부스터','엘란쎄','cc',12,12,'ellanse'],['xod','스킨부스터','올리디아','cc',1,0,'olidia'],['xpr','스킨부스터','프로파일로','cc',1,6,'profhilo'],['xsv','스킨부스터','스킨바이브','cc',6,6,'skinvive 볼라이트'],
  ['xwa','스킨부스터','물광주사','cc',1,1,'수분주사 물광'],['xch','스킨부스터','샤넬주사','cc',1,1,'필로르가 nctf'],['xyn','스킨부스터','연어주사 (PN·PDRN)','cc',1,0,'피디알엔 리쥬란아이'],['xec','스킨부스터','셀르디엠 · ECM 부스터','cc',1,0,'ecm 리투오'],
  ['xpo','레이저·여드름','포텐자','',0,0,'potenza 시크릿 니들rf 버츄'],['xpi','레이저·여드름','피코토닝 · 피코슈어','',0,0,'피코레이저 pico'],['xex','레이저·여드름','엑셀V · 브이빔','',0,0,'혈관레이저 홍조 엑셀브이 시너지'],['xfr','레이저·여드름','프락셀 · 피코프락셀','',0,0,'fraxel'],['xip','레이저·여드름','IPL · BBL','',0,0,'아이피엘'],['xrb','레이저·여드름','루비 · 색소 레이저','',0,0,'루비레이저 잡티'],['xpd','레이저·여드름','PDT','',0,0,'광역동'],['xco','레이저·여드름','CO2 · 어븀 레이저','',0,0,'흉터 점'],
@@ -220,7 +222,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1218-da978';
+const VER='1218-7b4f4';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -271,7 +273,7 @@ const cName=v=>cut(String(v??'').replace(/[<>&"'`]/g,''),24);
 const reg=d=>{if(d?.custom&&typeof d.custom==='object')for(const[k,n]of Object.entries(d.custom)){if(!/^u\w{5,12}$/.test(k)||!cName(n)){delete d.custom[k];continue}d.custom[k]=cName(n);T[k]={g:'내가 적은 시술',name:d.custom[k],unit:'',ext:1,cu:1,next:fixed(null)}}return true};
 const good=d=>d&&reg(d)&&Array.isArray(d.items)&&d.visits&&typeof d.visits==='object'&&d.items.every(i=>i&&Object.hasOwn(T,i.t)&&okDate(String(i.date))&&(!i.next||okDate(String(i.next))));
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch{}
-const fix=d=>{for(const i of d.items){if(!/^\w{1,20}$/.test(i.id))i.id=uid();for(const f of['n','total','used'])if(i[f]!=null)i[f]=Math.min(99,Math.max(0,+i[f]|0))||undefined;if(i.n&&!i.total)i.total=i.n;if(i.iv&&!ivOk(i.iv))delete i.iv}
+const fix=d=>{for(const i of d.items){const b=i.t==='mb'&&String(i.product||'').match(/^(승모근?|종아리)(?: (국산|제오민|엘러간))?$/);if(b){i.t=b[1]==='종아리'?'xca':'xtr';i.product=b[2]||''}if(!/^\w{1,20}$/.test(i.id))i.id=uid();for(const f of['n','total','used'])if(i[f]!=null)i[f]=Math.min(99,Math.max(0,+i[f]|0))||undefined;if(i.n&&!i.total)i.total=i.n;if(i.iv&&!ivOk(i.iv))delete i.iv}
  for(const k of['a','b'])if(d.visits[k]&&!d.visits[k].w)delete d.visits[k];
  for(const[k,v]of Object.entries(d.visits)){if(!v||typeof v!=='object'){delete d.visits[k];continue}const x=d.items.filter(i=>i.v===k);for(const f of['cut','bal','buy'])v[f]=v.w||!v[f]?num(v[f]):num(Math.round(Number(v[f])*1e4)||0);v.w=1;v.ts=(Array.isArray(v.ts)?v.ts:x.map(i=>i.t)).filter(t=>Object.hasOwn(T,t));if(!okDate(String(v.date)))v.date=x[0]?.date}
  const p=passSample();for(const k of['b','a'])if(!d.visits[k]&&d.items.some(i=>i.v===k))d.visits={[k]:p[k],...d.visits};return d};
