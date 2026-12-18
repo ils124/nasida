@@ -206,7 +206,7 @@ const T={
 const groups=on=>[...new Set(Object.values(T).map(x=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+Object.entries(T).filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1218-acc92';
+const VER='1218-42e4e';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -288,6 +288,8 @@ const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone
 const INAPP=(navigator.userAgent.match(/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i)||[''])[0];
 const S={tab:'home',stack:[],sheet:null,care:{},form:null,in:null,paste:'',memo:'',os:/iPhone|iPad|Mac/.test(navigator.userAgent)?'ios':'and'};
 try{S.cv=localStorage.getItem('nasida.view')||''}catch{}
+/* 로고 (12/18 원장님 선택 B): 돌아오는 동그라미. 점 = 다시 받을 때 */
+const LOGO='<svg viewBox="16 15 68 69" width="30" height="30" aria-hidden="true" style="vertical-align:-5px;margin-right:12px"><path d="M62.6 22.8A30 30 0 1 0 77.2 37.4" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="72.5" cy="27.5" r="8" fill="#647463"/></svg>';
 const IC={back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',qr:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>'};
 const head=t=>`<div class="hd"><button class="ic" data-a="back" aria-label="뒤로">${IC.back}</button><h2>${esc(t)}</h2></div>`;
 const nav=()=>`<nav class="nav" aria-label="메뉴">${[['home','홈'],['log','기록'],['event','이벤트'],['care','홈케어'],['set','설정']].map(([k,n])=>`<button data-a="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${n}</button>`).join('')}</nav>`;
@@ -407,7 +409,7 @@ find(){const f=S.fd||=fNew(),H=`<div class="hd"><button class="ic" data-a="fback
  ${miss.length?`<div class="warn">「${miss.join('」, 「')}」 고민은 최근 받은 시술과 겹쳐서, 시기를 보고 상담 때 정해 드려요.</div>`:''}${r.length&&!stop?`<div class="warn">최근 ${r.map(x=>FD.REC[x]).join(', ')} 시술을 받은 기록이 있어서 같은 계열은 뺐어요.</div>`:''}
  <p class="s">상담을 돕는 참고용이에요. 정확한 시술은 진료 후 피부 상태에 맞춰 정해요. 결과와 회복 기간은 개인에 따라 다르고, 붓기·멍·붉어짐 같은 부작용이 있을 수 있어요.</p><button class="b" data-a="fre">처음부터 다시 하기</button></div><div class="ft"><button class="b" data-a="fcopy">결과 복사</button><a class="b p" href="${LINK.kakao}" target="_blank" rel="noopener" data-a="fcopy">카톡 상담</a></div>`},
 home(){const L=latest(),P=passes()[0],c=L.filter(x=>T[x.i.t].care&&-diff(x.i.date)<=28);
- return `<div class="hd"><h2 class="logo">나시다<small>나의 시술 다이어리</small></h2></div><div class="bd">
+ return `<div class="hd"><h2 class="logo">${LOGO}나시다<small>나의 시술 다이어리</small></h2></div><div class="bd">
  <button class="b m" style="flex:none;justify-content:space-between" data-a="find"><span>나에게 맞는 시술 찾기</span><span aria-hidden="true">›</span></button>
  ${L.length?'':`<div class="card"><b class="big">아직 기록이 없어요</b><span class="s">병원에서 받은 QR을 찍거나 직접 적어 보세요. 사파리에서 기록을 복사해 왔다면 아래 「QR 찍기」에서 붙여 넣어 주세요.</span></div>`}
  ${L.map(({i,at},k)=>{const when=at?`${i.n&&i.n<i.total?`${i.n+1}회차`:'다음 시기'} ${about(at)}`:i.n&&i.n<i.total?`${i.total-i.n}회 남았어요`:i.n?'회차를 모두 썼어요':'다음 시기는 눌러서 적을 수 있어요',past=`<span class="s">지난 시술 ${dot(i.date)} · ${esc(i.clinic)}</span>`;
@@ -460,7 +462,7 @@ confirm(){const r=S.in;if(!r)return head('불러온 기록')+'<div class="bd"><d
 done(){const r=S.in;if(REAL&&APP)return head('저장했어요')+`<div class="bd"><div class="card"><b class="big">오늘 받은 시술이 저장됐어요</b>${r.items.map(i=>`<span>${esc(nm(i))} ${esc(amt(i))}</span>`).join('')}</div></div><div class="ft"><button class="b p" data-a="tab" data-k="home">내 기록 보기</button></div>`;return head('저장했어요')+`<div class="bd"><div class="card"><b class="big">오늘 받은 시술이 저장됐어요</b>${r.items.map(i=>`<span>${esc(nm(i))} ${esc(amt(i))}</span>`).join('')}</div>${installBox(r)}</div><div class="ft"><button class="b p" data-a="tab" data-k="home">내 기록 보기</button></div>`},
 install(){return head('홈 화면에 추가하기')+`<div class="bd"><p>한 번만 하면 다음부터 앱처럼 바로 열려요.</p>${installBox(null)}</div>`},
 start(){const r=S.in,ios=S.os==='ios',SHARE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" style="vertical-align:-5px" aria-label="공유 버튼 모양"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M7 10.5H5.5V21h13V10.5H17"/></svg>';
- return `<div class="hd"><h2 class="logo">나시다<small>나의 시술 다이어리</small></h2></div><div class="bd"><div class="next"><span>처음 한 번만 해 주세요</span><strong>홈 화면에<br>나시다 만들기</strong><span class="s">${r?(ios?'오늘 받은 시술 기록도 함께 옮겨져요':'오늘 받은 시술 기록은 저장했어요'):'받은 시술과 다음 시기를 휴대폰에서 바로 볼 수 있어요'}</span></div>
+ return `<div class="hd"><h2 class="logo">${LOGO}나시다<small>나의 시술 다이어리</small></h2></div><div class="bd"><div class="next"><span>처음 한 번만 해 주세요</span><strong>홈 화면에<br>나시다 만들기</strong><span class="s">${r?(ios?'오늘 받은 시술 기록도 함께 옮겨져요':'오늘 받은 시술 기록은 저장했어요'):'받은 시술과 다음 시기를 휴대폰에서 바로 볼 수 있어요'}</span></div>
  ${r?`<div class="card"><span class="s">${dot(r.date)} · 마이미의원</span>${r.items.map(i=>`<span><b>${esc(nm(i))}</b> ${esc(amt(i))}</span>`).join('')}</div>`:''}
  <div class="card" style="gap:18px">${ios?steps([`화면의 <b>공유 버튼</b> ${SHARE} 을 눌러요<br><span class="s">안 보이면 <b>⋯</b> 를 먼저 눌러 주세요</span>`,'목록을 위로 올려 <b>홈 화면에 추가</b>를 눌러요<br><span class="s">안 보이면 「더 보기」를 눌러 주세요</span>','오른쪽 위 <b>추가</b>를 눌러요',`홈 화면에 생긴 <img src="icon-180.png" alt="나시다 아이콘" width="30" height="30" style="vertical-align:-9px;border-radius:7px"> 을 열어요`]):ask?'<button class="b p" data-a="setup">홈 화면에 설치하기</button>':/SamsungBrowser/.test(navigator.userAgent)?steps(['아래쪽 <b>☰</b> 를 눌러요','<b>현재 페이지 추가</b>를 눌러요','<b>홈 화면</b>을 고르고 <b>추가</b>를 눌러요']):steps(['오른쪽 위 <b>⋮</b> 를 눌러요','<b>홈 화면에 추가</b>를 눌러요','<b>설치</b>를 누르면 끝이에요'])}</div>
  ${ios?'<p class="s">이미 만드셨나요? 홈 화면의 나시다를 열고 「QR 찍기」로 종이를 찍어 주세요.</p>':''}
