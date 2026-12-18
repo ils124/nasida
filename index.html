@@ -236,7 +236,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1218-61899';
+const VER='1218-7b53f';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -361,8 +361,8 @@ const bars12=()=>{const t0=today(),ty=+t0.slice(0,4),{a:ma,b:mb,t:mt}=gRange(),M
  const lane=(t,g)=>{const L=of(t).filter(i=>yrOf(i).includes(g)).reverse(),last=L[L.length-1],at=nextOf(last),D1=[...new Set(L.map(i=>i.date))];let h='';
   L.forEach((i,k)=>{const nx=L[k+1]?.date,a=nextOf(i);if(!a){if(nx)h+=bar('ln0',i.date,nx);return}const e=nx&&nx<a?nx:a,z=nx||t0;h+=bar('br',i.date,e);if(a<z)h+=bar('gp',a,z)});
   if(at&&at>=t0)h+=`<i class="nx" style="left:${X(at)}%"></i>`;h+=D1.map(d=>`<i class="dt" style="left:${X(d)}%"></i>`).join('');
-  const n=new Set(L.map(nm)).size===1?nm(last):T[t].name,y=at?+at.slice(0,4):0,w=at?at<=t0?'다시 볼 때예요':`${y===ty?'':y===ty+1?'내년 ':y+'년 '}${+at.slice(5,7)}월쯤 다시`:'',c=last.n?`${last.total}회 중 ${nth(last)}회`:`${D1.length}번`;
-  return `<button class="lane" data-a="go" data-s="detail" data-k="${t}" aria-label="${esc(n)} ${D1.map(d=>`${d.slice(0,4)}년 ${+d.slice(5,7)}월 ${+d.slice(8)}일`).join(', ')} 받음 ${w}"><span class="lt"><b>${esc(n)}</b><span>${w?`<em class="${at<=t0?'due':''}">${w}</em>`:c}</span></span><span class="tr">${h}</span></button>`};
+  const n=new Set(L.map(nm)).size===1?nm(last):T[t].name,y=at?+at.slice(0,4):0,w=at?at<=t0?'':`${y===ty?'':y===ty+1?'내년 ':y+'년 '}${+at.slice(5,7)}월쯤 다시`:'',c=last.n?`${last.total}회 중 ${nth(last)}회`:`${D1.length}번`;
+  return `<button class="lane" data-a="go" data-s="detail" data-k="${t}" aria-label="${esc(n)} ${D1.map(d=>`${d.slice(0,4)}년 ${+d.slice(5,7)}월 ${+d.slice(8)}일`).join(', ')} 받음 ${at&&at<=t0?'다음 시기 지남':w}"><span class="lt"><b>${esc(n)}</b><span>${w?`<em>${w}</em>`:at?'':c}</span></span><span class="tr">${h}</span></button>`};
  const G=YR.map(([g,n],k)=>({n,k,h:[...new Set(D.items.filter(i=>yrOf(i).includes(g)).sort((a,b)=>b.date.localeCompare(a.date)).map(i=>i.t))].map(t=>lane(t,g)).join('')})).filter(x=>x.k<3||x.h),cut=G.find(x=>x.k>2)?.k,Y=[];
  for(let n=ma;n<=mb;){const e=Math.min(mb+1,(Math.floor(n/12)+1)*12);Y.push([Math.floor(n/12),e-n]);n=e}
  return `<div class="mh"><button class="ic" data-a="gmove" data-k="-6" aria-label="여섯 달 전">${IC.back}</button><b id="g-r" style="font-size:17px"></b><button class="ic" data-a="gmove" data-k="6" aria-label="여섯 달 뒤" style="transform:scaleX(-1)">${IC.back}</button></div>
