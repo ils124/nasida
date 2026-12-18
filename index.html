@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>나시다</title>
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F5F4F0">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="나시다">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@400;500&display=swap">
+<style>
+/* 밝은 청담 톤 ③ 그레이지 + 세이지 (로고·홈페이지 리뉴얼과 같은 색). 넓은 검정 면은 쓰지 않음 */
+:root{color-scheme:light;--bg:#F5F4F0;--ink:#2E332D;--sub:#686D65;--line:#D9DCD3;--edge:#C9CDC2;--sage:#647463;--pt:#7F907E;--deep:#4F5D4E;--mist:#ECEDE7;--rose:#8C5F56;--serif:'Noto Serif KR','Noto Serif CJK KR',serif;--num:'Cormorant Garamond','Noto Serif KR',serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#DFE3DA;color:var(--ink);font:400 15px/1.6 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button,label,a{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+h1,h2,h3,p{margin:0}b,strong{font-weight:500}h2,h3{font-family:var(--serif);font-weight:500}
+input,select,textarea{width:100%;min-height:46px;border:0;border-bottom:1px solid var(--edge);border-radius:0;padding:0 2px;background:transparent;font-size:16px}
+textarea{padding:12px;border:1px solid var(--edge);min-height:96px;resize:vertical}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--sage);flex:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+html,body{height:100%}body{background:var(--bg)!important;display:flex;flex-direction:column}
+main{flex:1;display:flex!important;flex-direction:column;max-width:none!important;padding:0!important;min-height:0}
+#app{display:flex!important;height:auto!important;min-height:0!important;flex:1;width:100%;max-width:520px;margin:0 auto;border:0!important;border-radius:0!important;box-shadow:none!important;position:relative!important;top:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.cam{position:relative;overflow:hidden;padding:0!important}.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cam p{padding:24px}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:#DFE3DA;padding:8px 16px;display:flex;align-items:center;gap:12px;min-height:56px}
+.top h1{line-height:1.35;font-size:14px;font-weight:400;flex:none;color:var(--deep)}
+.seg{display:flex;gap:18px;margin-left:auto}
+.seg button{border:0;background:none;color:var(--deep);min-height:40px;padding:0 2px;font-size:14px;border-bottom:1px solid transparent}
+.seg button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:500}
+main{display:grid}
+main>section{display:none}
+main[data-v=app]>#app,main[data-v=staff]>#staff{display:flex}
+#app{background:var(--bg);height:calc(100dvh - 56px);min-height:480px;flex-direction:column;position:relative;overflow:hidden}
+#staff{background:#FBFAF7;flex-direction:column;padding:28px 20px 48px;gap:28px}
+@media(min-width:900px){
+ .seg{display:none}
+ main{grid-template-columns:minmax(0,1fr) 400px;gap:32px;max-width:1120px;margin:0 auto;padding:28px 24px;align-items:start}
+ main>section{display:flex!important}
+ #app{grid-column:2;grid-row:1;position:sticky;top:84px;height:min(820px,calc(100dvh - 112px));border-radius:28px;border:7px solid #fff;box-shadow:0 24px 60px rgba(46,51,45,.16)}
+ #staff{grid-column:1;grid-row:1;padding:44px 40px}
+}
+</style>
+<main data-v="app" id="main">
+<style>
+.hd{flex:none;display:flex;align-items:center;gap:2px;padding:14px 14px 10px;min-height:64px}
+.hd h2{font-size:19px}.hd h2.t{font-size:25px;padding-left:10px}
+.hd .logo{flex:1;text-align:center;font-size:25px;letter-spacing:.28em;text-indent:.28em;line-height:1.2;padding-top:6px}
+.hd .logo small{display:block;font:400 13px/1.8 'Noto Sans KR',sans-serif;color:var(--sub);letter-spacing:.06em;text-indent:.06em}
+.ic{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;flex:none;padding:0}
+.bd{flex:1;overflow-y:auto;padding:8px 24px 28px;display:flex;flex-direction:column;gap:16px}
+.bd>*{flex:none}
+.hero{background:linear-gradient(160deg,#ECEDE7,#DFE3DA);margin:0 -24px;padding:30px 24px 26px;display:flex;flex-direction:column;gap:2px;border:0;text-align:left}
+.hero .nm{font:500 24px/1.4 var(--serif)}
+.hero .dd{font:300 84px/1 var(--num);letter-spacing:-.02em;margin:10px 0 8px -4px}
+.hero .dd.ko{font:400 34px/1.4 var(--serif);margin:12px 0 10px}
+.hero .b{margin-top:18px}
+.card{background:none;border:0;border-top:1px solid var(--line);padding:18px 0 6px;display:flex;flex-direction:column;gap:9px}
+button.card{text-align:left;width:100%}
+.lb+.card{border-top-color:var(--ink)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.row>b:last-child,.row>span:last-child{text-align:right}
+.big{font:500 18px/1.45 var(--serif)}
+.s{font-size:13px;color:var(--sub)}
+.lb{font:500 16px/1.5 var(--serif);margin-top:14px}.lb.s{font:400 14px/1.5 'Noto Sans KR',sans-serif}
+.d{flex:none;font:400 23px/1 var(--num);color:var(--deep)}
+.d.ko{font:400 14px/1.4 'Noto Sans KR',sans-serif}
+.bar{display:flex;gap:5px}.bar i{flex:1;height:2px;background:var(--line)}.bar i.f{background:var(--pt)}
+.b{min-height:50px;border-radius:2px;border:1px solid var(--edge);background:none;font-size:15px;font-weight:500;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;padding:0 14px;width:100%;text-align:center}
+.b.p{background:var(--sage);border-color:var(--sage);color:#fff}.b.m{border-color:var(--deep);color:var(--deep)}.b.x{color:var(--rose)}
+.b:disabled{opacity:.45;cursor:default}
+.ft{flex:none;padding:12px 24px 14px;display:flex;gap:10px;background:var(--bg)}
+.ft.col{flex-direction:column;gap:8px}
+.nav{flex:none;height:60px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 6px}
+.nav button{border:0;background:none;font-size:14px;color:var(--sub);position:relative}.nav button[aria-current]{color:var(--ink);font-weight:500}
+.nav button[aria-current]::before{content:"";position:absolute;top:-1px;left:50%;width:28px;margin-left:-14px;height:1px;background:var(--ink)}
+.tip{font-size:14px;padding:12px 0;border-top:1px solid var(--line)}.tip b{display:block;color:var(--deep);font-size:13px}
+.warn{background:#F4E9E4;color:#6B443C;padding:12px 14px;font-size:14px}
+.next{background:linear-gradient(160deg,#ECEDE7,#DFE3DA);margin:0 -24px;padding:30px 24px 28px;display:flex;flex-direction:column;gap:8px}
+.next strong{font:400 33px/1.35 var(--serif)}
+.next .b{width:auto;align-self:flex-start;border-color:var(--deep);font-size:14px;min-height:44px;margin-top:8px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--sub)}.f input,.f select,.f textarea{color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats{border-block:1px solid var(--line);padding:16px 0;gap:0}.stats .st{text-align:center}.stats .st+.st{border-left:1px solid var(--line)}
+.stats .st{border-block:0;border-right:0;background:none;padding:0}.stats button.st:first-child{border-left:0}.st small{font:400 13px 'Noto Sans KR',sans-serif}
+.led{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border-top:1px solid var(--line);padding-top:14px}.led>:nth-child(even){text-align:right}
+.st b{display:block;font:400 34px/1.15 var(--num)}
+.tabs{border-bottom:1px solid var(--line);gap:0}.tabs button{border:0;background:none;min-height:44px;font-size:14px;color:var(--sub);margin-bottom:-1px;border-bottom:1px solid transparent}.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--ink);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;border-radius:2px;border:1px solid var(--edge);background:none;padding:0 14px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
+.li{border-top:1px solid var(--line)}
+.li>*{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:56px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:15px;color:var(--ink)}
+.li>*::after{content:"›";color:var(--sub)}
+.visit{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.visit .dn{font:300 38px/1 var(--num)}
+.visit>div{display:flex;flex-direction:column;gap:4px}
+.num{flex:none;width:22px;font:400 23px/1.1 var(--num);color:var(--pt)}
+.step{display:flex;gap:12px}
+.cam{background:linear-gradient(160deg,#ECEDE7,#DFE3DA);aspect-ratio:1;display:grid;place-items:center;text-align:center;padding:24px}
+.cam svg{width:58%;height:auto;background:#fff;padding:10px}
+.sheet{position:absolute;inset:0;background:rgba(46,51,45,.38);display:flex;align-items:flex-end;z-index:3}
+.sheet>div{background:var(--bg);width:100%;max-height:88%;overflow:auto;padding:30px 24px 20px;display:flex;flex-direction:column;gap:14px}
+.sheet h2{font-size:21px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:2px;padding:12px 18px;font-size:14px;z-index:9;width:max-content;max-width:88vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+<section id="app" aria-label="손님 앱"></section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+/* ── 시술 목록: 여기만 고치면 주기·단위·홈케어가 바뀜 ──
+   next(회차, 총회차) = 다음 시기까지 개월 수. null = 원장님이 아직 정하지 않음 */
+const course=after=>(n,t)=>(n||1)<(t||3)?1:after;   // 회차가 없어도 3회 코스의 1회차로 봄
+const inc=m=>(n,t)=>n&&n<t?m:null;                    // 회차가 있을 때만 m개월, 끝난 뒤는 미정
+const fixed=m=>()=>m;
+const T={
+ vn:{g:'리프팅',name:'볼뉴머',unit:'샷',next:fixed(6),care:{'오늘':[['기억해요','약간 붉은 기는 대부분 돌아갈 때쯤 가라앉아요'],['피해요','찬 팩이나 얼음으로 열을 빼지 않아요']],'3일':[['해요','미온수로 세안하고 보습해요'],['해요','선크림을 2~3시간마다 덧발라요']],'3~4주':[['기억해요','효과는 3~4주 지나며 서서히 나타나요']]}},
+ ev:{g:'리프팅',name:'아이 볼뉴머',unit:'샷',next:fixed(null)},
+ ul:{g:'리프팅',name:'울쎄라',unit:'샷',next:fixed(8)},
+ eu:{g:'리프팅',name:'아이 울쎄라',unit:'샷',next:fixed(null)},
+ ti:{g:'리프팅',name:'티타늄',unit:'kJ',next:course(6),course:1,video:'https://youtu.be/EjVpx0U0i_Q'},
+ sh:{g:'리프팅',name:'슈링크',unit:'샷',next:course(3),course:1},
+ es:{g:'리프팅',name:'아이 슈링크',unit:'샷',next:fixed(null)},
+ th:{g:'리프팅',name:'민트실',unit:'줄',next:fixed(null)},
+ sb:{g:'보톡스',name:'스킨보톡스',unit:'',noAmt:true,next:fixed(3),video:'https://youtu.be/ecsgF_SGt1U'},
+ wb:{g:'보톡스',name:'주름 보톡스',unit:'',noAmt:true,next:fixed(4)},
+ mb:{g:'보톡스',name:'근육 보톡스',unit:'',noAmt:true,next:fixed(6)},
+ hy:{g:'보톡스',name:'다한증 보톡스',unit:'',noAmt:true,next:fixed(null)},
+ rh:{g:'스킨부스터',name:'리쥬란HB플러스',unit:'cc',next:inc(1)},
+ rj:{g:'스킨부스터',name:'리쥬란',unit:'cc',next:inc(1)},
+ jv:{g:'스킨부스터',name:'쥬베룩 볼륨',unit:'cc',next:course(null),course:1},
+ js:{g:'스킨부스터',name:'쥬베룩 스킨',unit:'cc',next:fixed(null)},
+ rt:{g:'스킨부스터',name:'리투오',unit:'병',next:inc(1)},
+ go:{g:'스킨부스터',name:'고우리',unit:'병',next:fixed(null)},
+ be:{g:'스킨부스터',name:'벨로테로 리바이브',unit:'cc',next:fixed(null)},
+ ra:{g:'스킨부스터',name:'레디어스',unit:'실린지',next:fixed(null)},
+ ex:{g:'스킨부스터',name:'엑소좀',unit:'cc',next:fixed(null)},
+ fl:{g:'스킨부스터',name:'필러',unit:'cc',next:fixed(null)},
+ sf:{g:'레이저·여드름',name:'실펌X',unit:'',next:inc(1)},
+ tn:{g:'레이저·여드름',name:'레블라이트 토닝',unit:'',next:fixed(null)},
+ cl:{g:'레이저·여드름',name:'클라리티',unit:'',next:fixed(null)},
+ gn:{g:'레이저·여드름',name:'제네시스',unit:'',next:fixed(null)},
+ al:{g:'레이저·여드름',name:'알렉스토닝',unit:'',next:fixed(null)},
+ pt:{g:'레이저·여드름',name:'골드PTT',unit:'',next:fixed(null)},
+ hr:{g:'레이저·여드름',name:'제모',unit:'',next:fixed(null)},
+ sp:{g:'레이저·여드름',name:'점 제거',unit:'개',next:fixed(null)},
+ bt:{g:'레이저·여드름',name:'바디 토닝·색소',unit:'',next:fixed(null)},
+ ls:{g:'레이저·여드름',name:'레이저',unit:'',next:fixed(null)},
+ cm:{g:'관리',name:'내맘대로 관리',unit:'',next:fixed(null)},
+ mn:{g:'관리',name:'Man\'s 패키지',unit:'',next:fixed(null)},
+ ld:{g:'관리',name:'LDM',unit:'분',next:fixed(null)},
+ aq:{g:'관리',name:'아쿠아필',unit:'',next:fixed(null)},
+ pe:{g:'관리',name:'필링',unit:'',next:fixed(null)},
+ sk:{g:'관리',name:'스케일링',unit:'',next:fixed(null)},
+ cr:{g:'관리',name:'크라이오',unit:'',next:fixed(null)},
+ so:{g:'관리',name:'소노케어',unit:'',next:fixed(null)},
+ vi:{g:'관리',name:'비타민 관리',unit:'',next:fixed(null)},
+ ij:{g:'관리',name:'압출·염증주사',unit:'',next:fixed(null)},
+ iv:{g:'주사·기타',name:'수액',unit:'',next:fixed(null)},
+ pd:{g:'주사·기타',name:'PDRN 재생주사',unit:'cc',next:fixed(null)},
+ hd:{g:'주사·기타',name:'히알라제',unit:'',next:fixed(null)},
+ bi:{g:'주사·기타',name:'바디주사',unit:'',next:fixed(null)},
+ /* 패키지: 회차 하나를 같이 씀. base=매번 받는 것, pick=회차마다 고르는 것, multi=여러 개 가능 */
+ qa:{g:'패키지',name:'실펌X + 토닝/클라리티 + 크라이오',base:['sf','cr'],pick:['tn','cl'],tot:7,next:inc(1)},
+ qb:{g:'패키지',name:'실펌X + 크라이오',base:['sf','cr'],tot:5,next:inc(1)},
+ qc:{g:'패키지',name:'실펌X + 엑소좀 + LDM',base:['sf','ex','ld'],tot:3,next:inc(1)},
+ qd:{g:'패키지',name:'실펌X + 물광쥬베룩 + 소노',base:['sf','js','so'],tot:3,next:inc(1)},
+ qe:{g:'패키지',name:'레블라이트 토닝 + 비타민',base:['tn','vi'],tot:10,next:fixed(null)},
+ qf:{g:'패키지',name:'레블라이트 토닝 + 클라리티 + 크라이오',base:['tn','cl','cr'],tot:5,next:fixed(null)},
+ qg:{g:'패키지',name:'클라리티 + 크라이오',base:['cl','cr'],tot:5,next:fixed(null)},
+ qh:{g:'패키지',name:'프리미엄 색소 패키지',al:/프리미엄색소|색소패키지/,base:['tn'],pick:['cl','gn','al','hr'],tot:5,next:fixed(null)},
+ qi:{g:'패키지',name:'필링 + 레블라이트 토닝',base:['pe','tn'],tot:5,next:fixed(null)},
+ qj:{g:'패키지',name:'여드름 5주 패키지',al:/여드름5주/,base:[],pick:['pt','aq'],tot:5,next:fixed(null)},
+ qk:{g:'패키지',name:'여드름 + 자국 패키지',al:/여드름\+?자국/,base:[],pick:['pt','sf'],tot:7,next:fixed(null)},
+ ql:{g:'패키지',name:'스킨부스터 TOP3 PICK',al:/top3|탑3|스킨부스터픽/,base:[],pick:['go','rt','rh'],tot:3,next:inc(1)},
+ mx:{g:'패키지',name:'내맘대로 무통스킨부스터',al:/내맘대로?(무통)?스킨부스터|무통스킨부스터/,base:[],pick:['ex','rj','rh','js'],tot:5,next:fixed(null)},
+ qm:{g:'패키지',name:'여드름 스케일링 패키지',base:['sk'],multi:['aq','gn','ld','sf','ij'],tot:5,next:fixed(null)}
+};
+const groups=on=>[...new Set(Object.values(T).map(x=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+Object.entries(T).filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
+
+const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
+const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
+const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
+const KEY=REAL?'nasida.v1':'nasida.proto.v1';
+/* 이벤트: 이름과 기간만. 가격·대상·조건은 홈페이지 글로 연결(의료광고 규정). 매달 바꾸고, end가 지나면 자동으로 숨음 */
+let EV={title:'12월 이벤트',start:'2026-12-01',end:'2026-12-31',groups:[['12월 추천',['연말 광채 듀오','원데이 모공 탄력','원데이 모공 리프팅']],['스킨부스터',['스킨부스터 TOP3 PICK','리쥬란HB플러스','무통 리쥬란']],['리프팅 · 눈가',['얼굴선 정리','볼+티늄','볼+쎄라','처진 눈가 리프팅','눈밑 다크써클 케어']],['광채 · 여드름 · 모공',['얼굴전체 스킨보톡스','목주름 케어','여드름 5주 패키지','실펌X 4회','잡티 · 모공 · 피부결 7회']],['색소 · 제모 · 관리',['프리미엄 색소 패키지','여성 솜털제모 · 남성 면도라인','내 맘대로 관리']]]};
+
+/* ── 도구 ── */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const day=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>iso(new Date());
+const shift=(s,n)=>{const d=day(s);d.setDate(d.getDate()+n);return iso(d)};
+const addM=(s,m)=>{const d=day(s),k=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);d.setDate(Math.min(k,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)};
+const diff=s=>Math.round((day(s)-day(today()))/864e5);
+const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&iso(day(s))===s;
+const dot=s=>s.replaceAll('-','.');
+const about=s=>{const d=day(s),y=d.getFullYear()===new Date().getFullYear()?'':d.getFullYear()+'년 ';return diff(s)>120?`${y}${d.getMonth()+1}월쯤`:`${y}${d.getMonth()+1}월 ${d.getDate()}일쯤`};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const cut=(v,n)=>String(v??'').trim().slice(0,n);
+const b64={enc:s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))};
+const won=v=>Number(v).toLocaleString('ko-KR')+'원';
+const num=v=>{const t=String(v??'').replace(/[,\s원]/g,'');return /^\d{1,9}$/.test(t)?String(+t):''};
+const nth=i=>i.used>1?`${i.n-i.used+1}${i.used>2?'~':'·'}${i.n}`:i.n;
+/* 실펌X 패키지는 그날 받은 것으로 이름을 보여 줌 */
+const pkd=i=>i.t==='qa'&&i.product;
+const nm=i=>pkd(i)?`실펌X + ${i.product} + 크라이오`:T[i.t].name;
+const amt=i=>[pkd(i)?'':i.product,i.amount&&!T[i.t].noAmt?i.amount+T[i.t].unit:'',i.n?`${i.total}회 중 ${nth(i)}회`:''].filter(Boolean).join(' · ');
+let tt;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)};
+const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);toast(msg)}catch{S.sheet={k:'text',txt};draw()}};
+
+/* ── 저장 ── */
+const passSample=()=>({b:{date:shift(today(),-107),ts:['wb'],w:1,buy:'4000000',cut:'200000',bal:'3800000'},a:{date:shift(today(),-30),ts:['ti'],w:1,cut:'328500',bal:'3471500'}});
+const sample=()=>{if(REAL)return{items:[],visits:{}};const t=today(),m=(v,o)=>({id:uid(),v,clinic:'마이미의원',src:'qr',...o});return{items:[
+ m('a',{t:'ti',date:shift(t,-30),n:1,total:3}),
+ m('b',{t:'wb',date:shift(t,-107),product:'이마, 미간'}),
+ m('c',{t:'vn',date:shift(t,-191),amount:'600',src:'me',clinic:'직접 입력'})],visits:passSample()}};
+const good=d=>d&&Array.isArray(d.items)&&d.visits&&typeof d.visits==='object'&&d.items.every(i=>i&&Object.hasOwn(T,i.t)&&okDate(String(i.date))&&(!i.next||okDate(String(i.next))));
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch{}
+const fix=d=>{for(const i of d.items){if(!/^\w{1,20}$/.test(i.id))i.id=uid();for(const f of['n','total','used'])if(i[f]!=null)i[f]=Math.min(99,Math.max(0,+i[f]|0))||undefined;if(i.n&&!i.total)i.total=i.n}
+ for(const k of['a','b'])if(d.visits[k]&&!d.visits[k].w)delete d.visits[k];
+ for(const[k,v]of Object.entries(d.visits)){if(!v||typeof v!=='object'){delete d.visits[k];continue}const x=d.items.filter(i=>i.v===k);for(const f of['cut','bal','buy'])v[f]=v.w||!v[f]?num(v[f]):num(Math.round(Number(v[f])*1e4)||0);v.w=1;v.ts=(Array.isArray(v.ts)?v.ts:x.map(i=>i.t)).filter(t=>Object.hasOwn(T,t));if(!okDate(String(v.date)))v.date=x[0]?.date}
+ const p=passSample();for(const k of['b','a'])if(!d.visits[k]&&d.items.some(i=>i.v===k))d.visits={[k]:p[k],...d.visits};return d};
+D=good(D)?fix(D):sample();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{toast('이 브라우저에서는 저장이 안 돼요')}};
+
+/* ── 병원 QR 코드 (형식 4) ──
+   번호|날짜(1970년부터 며칠)|시술,제품,양,회차,총회차,오늘 쓴 횟수;…|차감|잔액|구매
+   자주 쓰는 말은 한 글자(제어 문자)로 줄여 QR을 성기게 만듦. DIC 순서를 바꾸면 예전 QR을 못 읽으니 바꾸지 말 것 */
+const DIC=['제오민','국산','엘러간','얼굴전체','자갈턱','이마','눈가','미간','턱라인','레블라이트 토닝','클라리티','리쥬란HB플러스','리쥬란','리투오','고우리','실펌X','골드PTT','아쿠아필','제네시스','LDM 24분','LDM','소노케어','크라이오','비타민','벨로테로','쥬비덤','팔자','앞볼','목','턱'].map((w,k)=>[w,String.fromCharCode(k<9?k+1:k+2)]);
+const clean=(v,n)=>cut(v,n).replace(/[|,;\x00-\x1f]/g,' ').trim();
+const encode=s=>{const it=s.items.map(i=>[i.t,clean(i.product,40),T[i.t].noAmt?'':clean(i.amount,8),...(i.n?[i.n,i.total,i.used>1?i.used:'']:[])].join(',').replace(/,+$/,'')).join(';');
+ let x=[s.r,Math.round((day(s.date)-day('1970-01-01'))/864e5).toString(36),it,num(s.cut),num(s.bal),num(s.buy)].join('|').replace(/\|+$/,'');
+ for(const[w,c]of DIC)x=x.replaceAll(w,c);return '4'+b64.enc(x)};
+const decode=txt=>{try{
+ const c=String(txt).trim().match(/(?:#|^)4([A-Za-z0-9_-]{12,1500})(?:\s|$)/)?.[1];let x=b64.dec(c);for(const[w,k]of DIC)x=x.replaceAll(k,w);
+ const a=x.split('|'),date=shift('1970-01-01',parseInt(a[1],36));if(!okDate(date)||date<'2020-01-01'||date>'2100-01-01'||!a[2])return null;
+ const L=a[2].split(';');if(L.length>20)return null;
+ const items=L.map(y=>{const z=y.split(',');if(!Object.hasOwn(T,z[0]))throw 0;const n=+z[3]|0,u=+z[5]|0;return{t:z[0],product:cut(z[1],40),amount:cut(z[2],8),...(n>0?{n,total:Math.max(n,+z[4]|0),...(u>1&&u<=n?{used:u}:{})}:{})}});
+ return{r:cut(a[0],12),date,items,cut:num(a[3]),bal:num(a[4]),buy:num(a[5])}}catch{return null}};
+
+/* ── 다음 시기 ── */
+const nextOf=i=>{if(i.next)return i.next;const m=T[i.t].next(i.n,i.total);return m?addM(i.date,m):null};
+const of=t=>D.items.filter(i=>i.t===t).sort((a,b)=>b.date.localeCompare(a.date));
+/* 금액권: QR이 알려 준 숫자를 쌓기만 하고 앱이 잔액을 계산해 바꾸지 않음 */
+const passes=()=>Object.values(D.visits).filter(v=>v.date&&v.bal!==''&&v.bal!=null).map((v,k)=>({...v,k})).sort((a,b)=>b.date.localeCompare(a.date)||b.k-a.k);
+const latest=()=>[...new Set(D.items.map(i=>i.t))].map(t=>of(t)[0]).map(i=>({i,at:nextOf(i)})).sort((a,b)=>(a.at||'9').localeCompare(b.at||'9'));
+const dLabel=at=>{const n=diff(at);return n>60?Math.round(n/30.4)+'개월 뒤':n>0?'D-'+n:n===0?'오늘':'시기가 됐어요'};
+
+/* ── 화면 ── */
+const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;   // 홈 화면에서 연 앱인지
+const INAPP=(navigator.userAgent.match(/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i)||[''])[0];
+const S={tab:'home',stack:[],sheet:null,care:{},form:null,in:null,paste:'',memo:'',os:/iPhone|iPad|Mac/.test(navigator.userAgent)?'ios':'and'};
+const IC={back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',qr:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>'};
+const head=t=>`<div class="hd"><button class="ic" data-a="back" aria-label="뒤로">${IC.back}</button><h2>${esc(t)}</h2></div>`;
+const nav=()=>`<nav class="nav" aria-label="메뉴">${[['home','홈'],['log','기록'],['event','이벤트'],['care','홈케어'],['set','설정']].map(([k,n])=>`<button data-a="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${n}</button>`).join('')}</nav>`;
+const bars=i=>i.n&&i.total<=10?`<div class="bar">${Array.from({length:i.total},(_,k)=>`<i class="${k<i.n?'f':''}"></i>`).join('')}</div>`:'';
+const qrSvg=txt=>{try{const q=qrcode(0,'L');q.addData(txt);q.make();return q.createSvgTag({scalable:true,margin:8})}catch{return '<p>QR을 만들 수 없어요. 내용을 줄여 주세요.</p>'}};
+
+const V={
+home(){const L=latest(),P=passes()[0],c=L.filter(x=>T[x.i.t].care&&-diff(x.i.date)<=28);
+ return `<div class="hd"><h2 class="logo">나시다<small>나의 시술 다이어리</small></h2></div><div class="bd">
+ ${L.length?'':`<div class="card"><b class="big">아직 기록이 없어요</b><span class="s">병원에서 받은 QR을 찍거나 직접 적어 보세요. 사파리에서 기록을 복사해 왔다면 아래 「QR 찍기」에서 붙여 넣어 주세요.</span></div>`}
+ ${L.map(({i,at},k)=>{const when=at?`${i.n&&i.n<i.total?`${i.n+1}회차`:'다음 시기'} ${about(at)}`:i.n&&i.n<i.total?`${i.total-i.n}회 남았어요`:i.n?'회차를 모두 썼어요':'다음 시기는 눌러서 적을 수 있어요',past=`<span class="s">지난 시술 ${dot(i.date)} · ${esc(i.clinic)}</span>`;
+ return k===0&&at?`<div class="hero"><span class="s">다가오는 시술</span><span class="nm">${T[i.t].name}</span><span class="dd ${diff(at)>0&&diff(at)<=60?'':'ko'}">${dLabel(at)}</span><span>${when}</span>${past}<div class="two"><button class="b" data-a="go" data-s="detail" data-k="${i.t}">자세히</button><a class="b p" href="${LINK.book}" target="_blank" rel="noopener">예약하기</a></div></div>`
+ :`<button class="card" data-a="go" data-s="detail" data-k="${i.t}"><span class="row"><span class="big">${T[i.t].name}</span>${at?`<span class="d ${dLabel(at)[0]==='D'?'':'ko'}">${dLabel(at)}</span>`:''}</span>${bars(i)}<span>${when}</span>${past}</button>`}).join('')}
+ ${P?`<button class="card" data-a="go" data-s="pass"><span class="row"><span class="big">내 금액권</span><span class="d ko">잔액 ${won(P.bal)} ›</span></span></button>`:''}
+ ${c.length?`<div class="lb">오늘의 홈케어 <span class="s">원장님 검토 전 초안</span></div>${c.map(x=>careNow(x.i)).join('')}`:''}
+ </div><div class="ft"><button class="b" data-a="new">+ 직접 기록</button><button class="b p" data-a="go" data-s="scan">${IC.qr}QR 찍기</button></div>${nav()}`},
+log(){const g={};for(const i of D.items)(g[i.v]??=[]).push(i);
+ const vs=Object.entries(g).map(([v,x])=>({v,x,date:x[0].date})).sort((a,b)=>b.date.localeCompare(a.date));
+ const y=String(new Date().getFullYear()),yr=vs.filter(v=>v.date.startsWith(y));
+ const left=latest().reduce((s,{i})=>s+(i.n?i.total-i.n:0),0),P=passes()[0];let m='';
+ return `<div class="hd"><h2 class="t">내 시술 기록</h2></div><div class="bd"><div class="${P?'three':'two'} stats"><div class="st"><span class="s">올해 방문</span><b>${new Set(yr.map(v=>v.date)).size}</b></div><div class="st"><span class="s">남은 회차</span><b>${left}</b></div>${P?`<button class="st" data-a="go" data-s="pass"><span class="s">금액권 잔액 ›</span><b style="font-size:22px;line-height:1.8">${Number(P.bal).toLocaleString('ko-KR')}</b></button>`:''}</div>
+ ${vs.map(v=>{const k=v.date.slice(0,7),h=k!==m?`<div class="lb s">${k.slice(0,4)===y?'':k.slice(0,4)+'년 '}${+k.slice(5)}월</div>`:'';m=k;const e=D.visits[v.v]||{};
+ return `${h}<div class="visit"><span class="dn">${+v.date.slice(8)}</span><div><span class="s">${esc(v.x[0].clinic)}</span>${v.x.map(i=>`<button class="del" style="white-space:normal;text-align:left;color:var(--ink);padding:0;font-size:15px;min-height:36px" data-a="go" data-s="detail" data-k="${i.t}"><b>${esc(nm(i))}</b> ${esc(amt(i))}</button>`).join('')}${e.cut?`<span class="s">금액권 −${won(e.cut)}</span>`:''}${e.memo?`<span class="s">메모: ${esc(e.memo)}</span>`:''}</div></div>`}).join('')||'<div class="card">아직 기록이 없어요.</div>'}</div>${nav()}`},
+event(){const on=EV&&EV.start<=today()&&today()<=EV.end,d=x=>{const z=day(x);return `${z.getMonth()+1}월 ${z.getDate()}일`};
+ return `<div class="hd"><h2 class="t">이벤트</h2></div><div class="bd"><div class="next"><span>마이미의원</span><strong>${on?esc(EV.title):'이번 달 이벤트'}</strong><span class="s">${on?`${d(EV.start)} ~ ${d(EV.end)}`:'홈페이지에서 확인해 주세요'}</span><a class="b" href="${LINK.ev}" target="_blank" rel="noopener">가격과 조건 보기 ›</a></div>
+ ${on?EV.groups.map(([g,L])=>`<div class="card"><b class="big">${esc(g)}</b>${L.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`).join(''):''}
+ <p class="s">구성·정가·이벤트가·대상은 홈페이지 이벤트 글에 있어요. 시술은 상담 후 정하고, 개인에 따라 결과와 부작용이 다를 수 있어요.</p><a class="b" href="${LINK.kakao}" target="_blank" rel="noopener">카톡으로 물어보기</a></div>${nav()}`},
+care(){const L=latest().sort((a,b)=>b.i.date.localeCompare(a.i.date));
+ return `<div class="hd"><h2 class="t">홈케어</h2></div><div class="bd">${L.map(({i})=>`<div class="card"><div class="row"><b class="big">${T[i.t].name}</b><span class="s">${dot(i.date)}</span></div>${careBox(i.t)}</div>`).join('')||'<div class="card">시술을 기록하면 관리법이 여기에 나와요.</div>'}<p class="s">홈케어 안내는 참고용이에요. 의학적 판단은 진료로 확인해 주세요.</p></div>${nav()}`},
+set(){return `<div class="hd"><h2 class="t">설정</h2></div><div class="bd">
+ <div class="lb s">다음 시기 알림</div><div class="card"><span>시술 상세에서 「휴대폰 달력에 넣기」를 누르면 2주 전에 휴대폰 달력이 알려 줘요.</span></div>
+ <div class="lb s">내 기록 지키기</div><div class="li"><button data-a="backup">백업 내보내기</button><button data-a="sheet" data-k="restore">백업 불러오기</button><button data-a="go" data-s="install">홈 화면에 추가하는 방법</button></div><p class="s">기록은 이 휴대폰에만 저장돼요. 휴대폰을 바꾸기 전에 백업해 주세요.</p>
+ <div class="lb s">마이미의원 · 닥터마이미</div><div class="two"><a class="b" href="${LINK.yt}" target="_blank" rel="noopener">유튜브</a><a class="b" href="${LINK.ig}" target="_blank" rel="noopener">인스타그램</a><a class="b" href="${LINK.kakao}" target="_blank" rel="noopener">카톡 문의</a><a class="b m" href="${LINK.book}" target="_blank" rel="noopener">예약하기</a></div><p class="s">시술 뒤 붓기·멍이 걱정되면 카톡으로 물어봐 주세요.</p>
+ <div class="lb s">개인정보</div><div class="li"><button data-a="go" data-s="privacy">내 기록은 어디에 저장되나요?</button><button data-a="sheet" data-k="${REAL?'wipe':'reset'}">${REAL?'내 기록 모두 지우기':'예시 기록으로 처음부터'}</button></div>${REAL?'':'<p class="s">처음 들어 있는 기록은 모두 예시예요.</p>'}</div>${nav()}`},
+detail({k}){const L=of(k),t=T[k],i=L[0];if(!i)return head(t.name)+'<div class="bd"><div class="card">기록이 없어요.</div></div>';const at=nextOf(i),m=t.next(i.n,i.total);
+ return head(t.name)+`<div class="bd"><div class="next"><span>${i.next?'내가 바꾼 날짜':m?`다음 시기 (지난 시술에서 ${m}개월)`:'다음 시기'}</span><strong>${at?about(at):'아직 안 정했어요'}</strong>${at?'':'<span>병원에서 들은 날짜를 적어 주세요.</span>'}<button class="b" data-a="sheet" data-k="next" data-t="${k}">${at?'날짜 바꾸기':'날짜 적기'}</button></div>
+ ${at?`<button class="b" data-a="sheet" data-k="cal" data-t="${k}">휴대폰 달력에 넣기</button>`:''}
+ <div class="lb">받은 기록</div>${L.map(x=>`<button class="card" data-a="edit" data-k="${x.id}"><span class="row"><span>${dot(x.date)}<br><span class="s">${esc(x.clinic)}</span></span><b>${esc(amt(x))||'기록'}</b></span></button>`).join('')}<p class="s">기록을 누르면 고치거나 지울 수 있어요.</p>
+ <div class="lb">홈케어</div><div class="card">${careBox(k)}</div>
+ <a class="card" style="color:inherit;text-decoration:none;gap:2px" href="${t.video||LINK.yt}" target="_blank" rel="noopener"><span class="s">닥터마이미 · 유튜브</span><b>${t.video?`원장님이 설명하는 ${t.name}`:'원장님 영상 보러 가기'} ›</b></a></div>
+ <div class="ft"><a class="b" href="${LINK.kakao}" target="_blank" rel="noopener">카톡 문의</a><a class="b p" href="${LINK.book}" target="_blank" rel="noopener">예약하기</a></div>`},
+pass(){const L=passes();if(!L.length)return head('내 금액권')+'<div class="bd"><div class="card">금액권 기록이 아직 없어요.</div></div>';
+ const used=L.reduce((x,v)=>x+Number(v.cut||0),0);let y='';
+ return head('내 금액권')+`<div class="bd"><div class="next"><span>남은 금액</span><strong>${won(L[0].bal)}</strong><span class="s">${dot(L[0].date)} 병원 QR 기준 · 기록된 사용 ${won(used)}</span></div><div class="lb">사용 내역</div>
+ ${L.map((v,k)=>{const o=L[k+1],gap=o&&Math.abs(Number(o.bal)+Number(v.buy||0)-Number(v.cut||0)-Number(v.bal))!==0,what=(v.ts||[]).map(t=>T[t].name).join(', ');
+ const line=(n,x,b)=>`<div class="led"><span>${n}</span><b>${x}</b><span class="s">${dot(v.date)}</span><span class="s">${b}</span></div>`;
+ return (v.cut?line(esc(what)||'시술','−'+won(v.cut),`잔액 ${won(v.bal)}`):!v.buy?line('잔액 확인',won(v.bal),''):'')+(v.buy?line('금액권 구매','+'+won(v.buy),v.cut?'':`잔액 ${won(v.bal)}`):'')+(gap?'<p class="s">이 사이에 QR을 찍지 않은 날이 있을 수 있어요.</p>':'')}).join('')}
+ <p class="s">병원 QR로 받은 내용이에요. 정확한 잔액은 데스크에서 확인해 주세요.</p></div>`},
+scan(){if(REAL)return head('QR 찍기')+`<div class="bd"><div class="cam" id="cam"><video id="vid" playsinline muted autoplay aria-label="카메라 화면"></video><p id="camMsg">카메라를 켜는 중이에요</p></div><p class="s">종이의 QR이 네모 안에 들어오게 비춰 주세요.</p><label class="b">사진에서 QR 찾기<input type="file" accept="image/*" id="pic" hidden></label>
+ <div class="lb">복사한 기록이 있나요?</div><button class="b p" data-a="pasteClip">복사한 기록 붙여넣기</button><label class="f">안 되면 여기에 직접 붙여 넣어 주세요<textarea id="paste" data-m="paste">${esc(S.paste)}</textarea></label><button class="b" data-a="paste">이 기록 열기</button></div>`;
+ return head('QR 찍기')+`<div class="bd"><div class="cam">${staffOk()?qrSvg(BASE+encode(F)):'<p>직원 화면에서 차팅을 먼저 읽어 주세요.</p>'}</div><p class="s">시험판이라 카메라 대신 직원 화면의 QR을 보여 줘요. 실제 앱에서는 여기서 카메라가 켜져요.</p><button class="b p" data-a="shoot" ${staffOk()?'':'disabled'}>이 QR 찍기</button>
+ <div class="lb">문자로 링크를 받았나요?</div><label class="f">받은 링크나 기록 코드를 붙여 넣어 주세요<textarea id="paste" data-m="paste">${esc(S.paste)}</textarea></label><button class="b" data-a="paste">붙여 넣은 기록 열기</button></div>`},
+confirm(){const r=S.in;if(!r)return head('불러온 기록')+'<div class="bd"><div class="card">불러온 기록이 없어요.</div></div>';const{dup,re,other}=seen(r);
+ return head('QR로 불러온 기록')+`<div class="bd">${dup?'<div class="warn">이미 추가한 기록이에요. 두 번 저장되지 않아요.</div>':re?'<div class="warn">아까 찍은 기록이 병원에서 바뀌었어요. 새 내용으로 바꿔 저장해요.</div>':other?`<div class="warn">${dot(r.date)} 기록이 이미 있어요. 다시 프린트한 종이라면 「바꾸기」를 눌러 주세요.</div>`:''}<div class="card"><div class="row"><div><span class="s">${dot(r.date)} (${'일월화수목금토'[day(r.date).getDay()]})</span><div class="big">마이미의원</div></div><span class="d ko">병원 QR</span></div>${r.items.map(i=>`<div class="row"><b>${esc(nm(i))}</b><span>${esc(amt(i))}</span></div>`).join('')}${r.buy?`<div class="row"><b>금액권 구매</b><span>+${won(r.buy)}</span></div>`:''}${r.cut?`<div class="row"><b>금액권 차감</b><span>−${won(r.cut)}</span></div>`:''}${r.bal?`<div class="row"><b>금액권 잔액</b><span>${won(r.bal)}</span></div>`:''}</div>
+ <div class="card"><b>다음 시기</b>${r.items.map(i=>{const at=nextOf({...i,date:r.date});return `<div class="row"><span>${T[i.t].name}${at&&i.n&&i.n<i.total?` ${i.n+1}회차`:''}</span><b>${at?about(at):i.n&&i.n<i.total?`${i.total-i.n}회 남음`:'병원에 확인'}</b></div>`}).join('')}</div>
+ <label class="f">메모 (선택)<input id="memo" data-m="memo" maxlength="80" placeholder="예: 붓기 거의 없음" value="${esc(S.memo)}"></label></div>
+ <div class="ft col">${other?`<div class="two"><button class="b" data-a="add">따로 추가</button><button class="b p" data-a="add" data-k="rep">바꾸기</button></div>`:`<button class="b p" data-a="add" ${dup?'disabled':''}>${re?'새 내용으로 바꾸기':'기록에 추가'}</button>`}<span class="s" style="text-align:center">이 기록은 내 휴대폰에만 저장돼요</span></div>`},
+done(){const r=S.in;if(REAL&&APP)return head('저장했어요')+`<div class="bd"><div class="card"><b class="big">오늘 받은 시술이 저장됐어요</b>${r.items.map(i=>`<span>${esc(nm(i))} ${esc(amt(i))}</span>`).join('')}</div></div><div class="ft"><button class="b p" data-a="tab" data-k="home">내 기록 보기</button></div>`;return head('저장했어요')+`<div class="bd"><div class="card"><b class="big">오늘 받은 시술이 저장됐어요</b>${r.items.map(i=>`<span>${esc(nm(i))} ${esc(amt(i))}</span>`).join('')}</div>${installBox(r)}</div><div class="ft"><button class="b p" data-a="tab" data-k="home">내 기록 보기</button></div>`},
+install(){return head('홈 화면에 추가하기')+`<div class="bd"><p>한 번만 하면 다음부터 앱처럼 바로 열려요.</p>${installBox(null)}</div>`},
+privacy(){const L=[['저장하는 곳','시술 기록·메모·금액권 내역은 이 휴대폰 브라우저 안에만 있어요. 병원이나 다른 서버로 보내지 않아요.'],['병원 QR','시술, 날짜, 회차, 금액권 숫자만 들어 있어요. 이름·연락처·차트번호는 넣지 않아요.'],['종이 보관','QR 종이를 다른 사람이 찍으면 그날 받은 시술을 볼 수 있어요. 저장한 뒤에는 버려 주세요.'],['접속 기록','앱 화면을 불러올 때 사이트 운영 업체에 접속 주소(IP)가 남을 수 있어요.'],['지워지는 경우','인터넷 사용 기록을 지우거나, 앱을 삭제하거나, 휴대폰을 바꾸면 기록이 사라져요. 가끔 백업해 주세요.'],['참고용 기록','병원의 공식 진료기록이 아니에요. 홈케어와 다음 시기는 참고용이고, 의학적 판단은 진료로 확인해 주세요.']];
+ return head('내 기록은 어디에 저장되나요?')+`<div class="bd">${L.map(x=>`<div class="card"><b class="big">${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`},
+form(){const f=S.form,t=T[f.t];return head(f.id?'기록 고치기':'직접 기록')+`<div class="bd">${f.id?`<div class="big">${t.name}</div>`:`<div class="lb">어떤 시술을 받았나요?</div><div class="chips">${groups(k=>k===f.t)}</div>`}
+ ${t?`<label class="f">받은 날<input type="date" id="f-date" data-f="date" max="${today()}" value="${esc(f.date)}"></label><div class="two"><label class="f">제품·부위 (선택)<input id="f-product" data-f="product" maxlength="30" value="${esc(f.product)}"></label>${t.noAmt?'':`<label class="f">${t.unit?`양 (${t.unit}, 선택)`:'양 (선택)'}<input id="f-amount" data-f="amount" maxlength="8" inputmode="decimal" value="${esc(f.amount)}"></label>`}</div>
+ <div class="two"><label class="f">이번 회차 (선택)<input id="f-n" data-f="n" inputmode="numeric" maxlength="2" value="${esc(f.n)}"></label><label class="f">총 회차<input id="f-total" data-f="total" inputmode="numeric" maxlength="2" value="${esc(f.total)}"></label></div>
+ <label class="f">병원 (선택)<input id="f-clinic" data-f="clinic" maxlength="30" placeholder="다른 병원도 괜찮아요" value="${esc(f.clinic)}"></label>`:''}</div>
+ <div class="ft">${f.id?`<button class="b x" data-a="sheet" data-k="del">지우기</button>`:''}<button class="b p" data-a="saveForm" ${t?'':'disabled'}>저장</button></div>`}
+};
+const careNow=i=>{const n=-diff(i.date),k=n<1?'오늘':n<=7?'3일':'3~4주';return T[i.t].care[k].map(([,x])=>`<div class="tip"><b>${T[i.t].name}</b> ${x}</div>`).join('')};
+const careBox=k=>{const c=T[k].care;if(!c)return '<span class="s">홈케어 문구 준비 중이에요. 원장님이 검토한 문구가 들어올 자리예요.</span>';const on=S.care[k]||'오늘';return `<div class="three tabs">${Object.keys(c).map(x=>`<button data-a="care" data-t="${k}" data-k="${x}" aria-pressed="${x===on}">${x}</button>`).join('')}</div>${c[on].map(([a,x])=>`<div style="display:flex;gap:10px"><b style="flex:none;color:${a==='피해요'?'var(--rose)':'var(--deep)'}">${a}</b><span>${x}</span></div>`).join('')}<span class="s">원장님 검토 전 초안 · 불편한 증상은 병원에 문의해 주세요</span>`};
+const steps=a=>a.map((x,i)=>`<div class="step"><span class="num">${i+1}</span><span>${x}</span></div>`).join('');
+const installBox=r=>`<div class="two tabs"><button data-a="os" data-k="and" aria-pressed="${S.os==='and'}">안드로이드</button><button data-a="os" data-k="ios" aria-pressed="${S.os==='ios'}">아이폰</button></div><div class="card"><b>휴대폰 홈 화면에 나시다 두기</b>${S.os==='and'&&ask?'<button class="b p" data-a="setup">홈 화면에 설치하기</button>':''}${S.os==='and'?steps(['크롬 오른쪽 위 <b>⋮</b>를 눌러요','<b>홈 화면에 추가</b>를 눌러요','<b>설치</b>를 누르면 끝이에요. 기록은 그대로 보여요']):steps([...(r?['아래 <b>기록 복사</b>를 눌러요']:[]),'사파리에서 <b>공유 버튼</b>을 눌러요','목록을 올려 <b>홈 화면에 추가</b>를 눌러요',...(r?['홈 화면의 나시다를 열고 <b>QR 찍기 → 복사한 기록 붙여넣기</b>를 누르면 오늘 기록이 옮겨져요']:['다음부터는 홈 화면의 나시다에서 <b>QR 찍기</b>를 눌러 주세요'])])}${S.os==='ios'&&r?'<button class="b m" data-a="copyRec">기록 복사</button><span class="s">아이폰은 사파리와 홈 화면 앱의 저장 공간이 달라서 처음 한 번만 옮겨요.</span>':''}</div>`;
+const calInfo=i=>{const at=nextOf(i),rem=shift(at,-14),on=diff(rem)>0?rem:shift(today(),1);const z=s=>s.replaceAll('-','');return{at,on,url:`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('나시다: 다음 시기 확인')}&dates=${z(on)}/${z(shift(on,1))}`}};
+const SH={
+ text:s=>`<h2>직접 복사해 주세요</h2><textarea readonly aria-label="복사할 내용">${esc(s.txt)}</textarea>`,
+ next:s=>{const i=of(s.t)[0];return `<h2>${T[s.t].name} 다음 시기</h2><label class="f">날짜<input type="date" id="nx" min="${today()}" value="${nextOf(i)||''}"></label><button class="b p" data-a="setNext" data-t="${s.t}">저장</button>${i.next&&T[i.t].next(i.n,i.total)?`<button class="b" data-a="autoNext" data-t="${s.t}">기본 시기로 되돌리기</button>`:''}`},
+ cal:s=>{const c=calInfo(of(s.t)[0]);return `<h2>휴대폰 달력에 넣기</h2><div class="card"><div class="row"><span>달력 알림</span><b>${dot(c.on)}</b></div><div class="row"><span>${T[s.t].name} 시기</span><b>${about(c.at)}</b></div></div><a class="b p" href="${c.url}" target="_blank" rel="noopener">구글 달력에 넣기</a>${REAL?`<button class="b" data-a="ics" data-t="${s.t}">아이폰·다른 달력에 넣기</button>`:''}<p class="s">달력에는 시술 이름 없이 「나시다: 다음 시기 확인」으로 적혀요. ${REAL?'':'아이폰 기본 달력은 실제 앱에서 버튼으로 넣어요.'}</p>`},
+ backup:s=>`<h2>백업 내보내기</h2><p>아래 글자를 메모장이나 나에게 보내기 카톡에 붙여 두세요. 시술 기록이 들어 있으니 다른 사람에게는 보내지 마세요.</p><textarea readonly aria-label="백업 내용">${esc(s.txt)}</textarea><button class="b p" data-a="copyBackup">글자 복사</button>${REAL?'<button class="b" data-a="saveFile">파일로 저장</button>':'<p class="s">실제 앱에서는 파일로 저장돼요.</p>'}`,
+ restore:()=>`<h2>백업 불러오기</h2><label class="f">백업한 글자 붙여 넣기<textarea id="rs"></textarea></label>${REAL?'<label class="b">백업 파일 고르기<input type="file" accept=".txt,text/plain" id="rf" hidden></label>':''}<p class="s">지금 있는 기록은 백업한 기록으로 바뀌어요.</p><button class="b p" data-a="restore">불러오기</button>`,
+ reset:()=>`<h2>처음부터 다시 할까요?</h2><p>지금까지 추가한 기록이 지워지고 예시 기록 3개로 돌아가요.</p><button class="b p" data-a="reset">처음부터</button>`,
+ wipe:()=>`<h2>기록을 모두 지울까요?</h2><p>이 휴대폰에 저장된 시술 기록과 금액권 내역이 모두 사라져요. 되돌릴 수 없어요.</p><button class="b x" data-a="wipe">모두 지우기</button>`,
+ del:()=>`<h2>이 기록을 지울까요?</h2><p>지우면 되돌릴 수 없어요. 금액권 사용 내역은 그대로 남아요.</p><button class="b x" data-a="delItem">지우기</button>`
+};
+const app=$('#app');
+let last='';
+const draw=()=>{const top=S.stack.at(-1),id=top?top.s+(top.k||''):S.tab,y=app.querySelector('.bd')?.scrollTop||0;
+ app.innerHTML=(top?V[top.s](top):V[S.tab]())+(S.sheet?`<div class="sheet" data-a="closeBg"><div role="dialog" aria-modal="true">${SH[S.sheet.k](S.sheet)}<button class="b" data-a="close">닫기</button></div></div>`:'');
+ if(id===last)app.querySelector('.bd').scrollTop=y;last=id;if(REAL)camera(top?.s==='scan'&&!S.sheet);if(S.sheet)app.querySelector('.sheet button,.sheet input,.sheet textarea,.sheet a')?.focus({preventScroll:true})};
+const go=(s,k)=>{S.stack.push({s,k});S.sheet=null;draw()};
+const home=t=>{S.tab=t;S.stack=[];S.sheet=null;draw()};
+const seen=r=>{const had=D.visits[r.r],live=D.items.some(i=>i.v===r.r),same=had&&(!had.code||had.code===encode(r));
+ const other=had&&live?null:D.items.find(i=>i.v!==r.r&&i.src==='qr'&&i.date===r.date)?.v;
+ return{dup:!!(same&&live),re:!!(had&&live&&!same),other}};
+const open=r=>{if(!r){toast('나시다 기록이 아니에요. 링크를 끝까지 복사했는지 봐 주세요');return}S.in=r;S.memo='';if(!S.stack.length||S.stack.at(-1).s!=='confirm')S.stack.push({s:'confirm'});S.sheet=null;draw()};
+const A={
+ back(){S.stack.pop();if(['done','confirm'].includes(S.stack.at(-1)?.s))S.stack=[];S.sheet=null;draw()},
+ tab:d=>home(d.k),go:d=>go(d.s,d.k),
+ sheet(d){S.sheet={k:d.k,t:d.t};draw()},close(){S.sheet=null;draw()},
+ shoot:()=>open(decode(BASE+encode(F))),
+ paste:()=>open(decode(S.paste)),
+ add(d){const r=S.in,q=seen(r);if(q.dup){toast('이미 추가한 기록이에요');return}if(d.k==='rep'&&q.other){D.items=D.items.filter(i=>i.v!==q.other);delete D.visits[q.other]}D.items=D.items.filter(i=>i.v!==r.r);
+  for(const i of r.items)D.items.push({...i,id:uid(),v:r.r,date:r.date,clinic:'마이미의원',src:'qr'});
+  D.visits[r.r]={w:1,code:encode(r),date:r.date,ts:[...new Set(r.items.map(i=>i.t))],memo:cut(S.memo,80),cut:r.cut,bal:r.bal,buy:r.buy};save();S.paste='';S.stack=[{s:'done'}];draw()},
+ os(d){S.os=d.k;draw()},care(d){S.care[d.t]=d.k;draw()},
+ copyRec(){copy(BASE+encode(S.in),'복사했어요. 홈 화면의 나시다에서 붙여 넣어 주세요')},
+ new(){S.form={t:'',date:today(),product:'',amount:'',n:'',total:'',clinic:''};go('form')},
+ pick(d){S.form.t=d.k;draw()},
+ edit(d){const i=D.items.find(x=>x.id===d.k);S.form={product:'',amount:'',n:'',total:'',...i};go('form')},
+ saveForm(){const f=S.form,t0=T[f.t];if(!okDate(f.date)||f.date>today()){toast('받은 날을 오늘이나 지난 날짜로 골라 주세요');return}
+  const n=parseInt(f.n)||0,tot=parseInt(f.total)||0;if(n&&tot&&n>tot){toast('이번 회차가 총 회차보다 커요');return}if(!n&&tot){toast('이번이 몇 회차인지도 적어 주세요');return}
+  const o={t:f.t,date:f.date,product:cut(f.product,30),amount:t0.noAmt?'':cut(f.amount,8),clinic:cut(f.clinic,30)||'직접 입력',used:n&&f.used<=n?f.used:undefined,n:n||undefined,total:n?(tot||Math.max(3,n)):undefined};
+  if(f.id){const i=D.items.find(x=>x.id===f.id);if(i.date!==o.date){if(D.items.filter(x=>x.v===i.v).length>1)i.v=uid();delete i.next}Object.assign(i,o)}else D.items.push({id:uid(),v:uid(),src:'me',...o});
+  save();toast('저장했어요');S.stack=[{s:'detail',k:f.t}];draw()},
+ delItem(){const t=S.form.t,v=S.form.v;D.items=D.items.filter(x=>x.id!==S.form.id);if(!D.items.some(x=>x.v===v)&&!D.visits[v]?.bal)delete D.visits[v];save();toast('지웠어요');if(of(t).length){S.stack=[{s:'detail',k:t}];S.sheet=null;draw()}else home('home')},
+ setNext(d){const v=$('#nx').value;if(!okDate(v)){toast('날짜를 골라 주세요');return}of(d.t)[0].next=v;save();S.sheet=null;draw()},
+ autoNext(d){delete of(d.t)[0].next;save();S.sheet=null;draw()},
+ backup(){S.sheet={k:'backup',txt:'NASIDA1.'+b64.enc(JSON.stringify(D))};draw()},
+ copyBackup(){copy(S.sheet.txt,'복사했어요')},
+ restore(){try{const x=JSON.parse(b64.dec($('#rs').value.trim().replace(/^NASIDA1\./,'')));if(!good(x))throw 0;D=fix(x);save();toast('불러왔어요');home('home')}catch{toast('백업 글자가 맞지 않아요')}},
+ wipe(){D={items:[],visits:{}};save();toast('모두 지웠어요');home('home')},
+ reset(){D=sample();save();toast('예시 기록으로 돌아왔어요');home('home')}
+};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='closeBg'){if(e.target===b)A.close();return}A[b.dataset.a]?.(b.dataset)});
+app.addEventListener('input',e=>{const d=e.target.dataset;if(d.f)S.form[d.f]=e.target.value;if(d.m)S[d.m]=e.target.value});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)A.close()});
+
+/* ── 실제 휴대폰에서만 쓰는 기능 ── */
+let stream=null,scanT=0,jsqrP=null;
+const loadQr=()=>jsqrP??=new Promise((ok,no)=>{const e=document.createElement('script');e.src='jsQR.js';e.onload=()=>ok(window.jsQR);e.onerror=no;document.head.append(e)});
+const readFrame=async(src,w,h)=>{const k=Math.min(1,900/Math.max(w,h)),c=document.createElement('canvas');c.width=w*k;c.height=h*k;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,c.width,c.height);const q=await loadQr();return q(x.getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data};
+function camera(on){
+ if(!on){clearTimeout(scanT);stream?.getTracks().forEach(t=>t.stop());stream=null;return}
+ const v=$('#vid'),m=$('#camMsg');if(!v)return;
+ const say=t=>{m.textContent=t;m.hidden=false;v.hidden=true};
+ const run=async()=>{if(!stream){const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false});if($('#vid')!==v){s.getTracks().forEach(t=>t.stop());return}stream=s}
+  v.srcObject=stream;await v.play();m.hidden=true;
+  const tick=async()=>{if($('#vid')!==v||!stream)return;try{if(v.videoWidth){const t=await readFrame(v,v.videoWidth,v.videoHeight);if(t){const r=decode(t);if(r){navigator.vibrate?.(60);open(r);return}toast('나시다 QR이 아니에요')}}}catch{}scanT=setTimeout(tick,220)};tick()};
+ if(!navigator.mediaDevices?.getUserMedia){say('이 브라우저에서는 카메라를 켤 수 없어요. 아래 「사진에서 QR 찾기」를 써 주세요');return}
+ run().catch(e=>say(e.name==='NotAllowedError'?'카메라 사용이 꺼져 있어요. 휴대폰 설정에서 카메라를 허용하거나 「사진에서 QR 찾기」를 써 주세요':'카메라를 켜지 못했어요. 「사진에서 QR 찾기」를 써 주세요'));
+}
+const give=async(name,type,text)=>{const f=new File([text],name,{type});try{if(APP&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
+A.pasteClip=async()=>{try{const t=await navigator.clipboard.readText();S.paste=t;open(decode(t))}catch{toast('아래 칸을 길게 눌러 붙여 넣어 주세요')}};
+A.saveFile=()=>give(`nasida_backup_${today()}.txt`,'text/plain',S.sheet.txt);
+A.ics=d=>{const c=calInfo(of(d.t)[0]),z=x=>x.replaceAll('-','');give('nasida.ics','text/calendar',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//nasida//KO','BEGIN:VEVENT',`UID:${uid()}@nasida`,`DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,'')}`,`DTSTART;VALUE=DATE:${z(c.on)}`,`DTEND;VALUE=DATE:${z(shift(c.on,1))}`,'SUMMARY:나시다: 다음 시기 확인','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:나시다','TRIGGER:PT10H','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'))};
+let ask=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;draw()});
+A.setup=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;draw()};
+app.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;
+ if(e.target.id==='rf'){$('#rs').value=await f.text();A.restore();return}
+ if(e.target.id==='pic'){try{const b=await createImageBitmap(f),t=await readFrame(b,b.width,b.height);t?open(decode(t)):toast('사진에서 QR을 못 찾았어요. QR이 크게 나오게 다시 찍어 주세요')}catch{toast('사진을 읽지 못했어요')}e.target.value=''}});
+/* 카톡·네이버 안에서 열리면 저장 공간이 따로라서 먼저 알려 줌 */
+const here=location.href;
+if(INAPP&&!APP){const b=document.createElement('div');b.className='warn';b.style.cssText='flex:none;position:relative;z-index:2';
+ const kt=/KAKAO/i.test(INAPP);b.innerHTML=`지금은 ${kt?'카카오톡':'다른 앱'} 안에서 열렸어요. 여기에 저장하면 나중에 안 보일 수 있어요. ${kt?`<a style="color:inherit;font-weight:500" href="kakaotalk://web/openExternal?url=${encodeURIComponent(here)}">인터넷 브라우저로 열기 ›</a>`:'메뉴에서 「다른 브라우저로 열기」를 눌러 주세요.'}`;app.before(b)}
+/* 병원 QR·문자 링크로 열었을 때: 읽은 뒤 주소창에서 지움 */
+const fromLink=()=>{if(location.hash.length<8)return;const r=decode(location.hash);history.replaceState(null,'',location.pathname);S.stack=[];open(r)};
+addEventListener('hashchange',fromLink);
+let dayNow=today();document.addEventListener('visibilitychange',()=>{if(document.hidden){camera(false);return}if(S.stack.at(-1)?.s==='scan'||dayNow!==today()&&!S.stack.length){dayNow=today();draw()}});
+navigator.storage?.persist?.().catch(()=>{});
+fetch('events.json',{cache:'no-cache'}).then(x=>x.json()).then(x=>{if(x===null||typeof x.title==='string'&&okDate(x.start)&&okDate(x.end)&&Array.isArray(x.groups)&&x.groups.every(g=>Array.isArray(g[1]))){EV=x;if(S.tab==='event'&&!S.stack.length)draw()}}).catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+draw();fromLink();
+}
+</script>
+</body>
+</html>
