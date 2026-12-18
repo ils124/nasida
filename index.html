@@ -104,6 +104,8 @@ button.card{text-align:left;width:100%}
 .led{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border-top:1px solid var(--line);padding-top:14px}.led>:nth-child(even){text-align:right}
 .st b{display:block;font:400 34px/1.15 var(--num)}
 .tabs{border-bottom:1px solid var(--line);gap:0}.tabs button{border:0;background:none;min-height:44px;font-size:14px;color:var(--sub);margin-bottom:-1px;border-bottom:1px solid transparent}.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--ink);font-weight:500}
+.stk{display:flex;flex-direction:column;gap:10px}.fo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fo button{min-height:56px;text-align:left;border:1px solid var(--edge);background:none;border-radius:2px;padding:8px 12px;font-size:15px;line-height:1.4}.fo small{display:block;font-size:13px;color:var(--sub)}.fo button[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}.fo button[aria-pressed=true] small{color:#fff}
+.fw{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}.fw li{position:relative;padding-left:20px}.fw li::before{content:'✓';position:absolute;left:0;color:var(--sage)}
 .mh{display:flex;align-items:center;justify-content:space-between;margin:0 -10px}.mh b{font:500 19px/1.4 var(--serif)}
 .mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.mg>span{font-size:13px;color:var(--sub);padding-bottom:6px}
 .mg button{border:0;background:none;padding:0;min-height:46px;display:grid;place-items:center}.mg i,.lg i{font-style:normal;border-radius:50%;border:1px solid transparent}.mg i{width:36px;height:36px;display:grid;place-items:center;font-size:15px}
@@ -301,7 +303,108 @@ const month=vs=>{const m=S.cm||today().slice(0,7),f=day(m+'-01'),n=new Date(f.ge
  <div class="lg s"><span><i class="g"></i>받은 날</span><span><i class="x"></i>다음 시기쯤</span>${m!==today().slice(0,7)?'<button data-a="cmove" data-k="0">이번 달로</button>':''}</div>
  ${A1.length?`<div class="lb s">${w}에 받은 시술</div>${A1.map(visit).join('')}`:''}${B1.length?`<div class="lb s">${w} 다음 시기</div>${B1.map(({i,at})=>`<button class="card" data-a="go" data-s="detail" data-k="${i.t}"><span class="row"><span class="big">${esc(nm(i))}</span><span class="s">${about(at)}</span></span></button>`).join('')}`:''}${A1.length||B1.length?'':`<p class="s">${w}에는 기록이 없어요.</p>`}
  ${pick&&pick<=today()?`<button class="b" data-a="new" data-k="${pick}">이날 받은 시술 적기</button>`:''}`};
+/* 나에게 맞는 시술: 점수표는 홈페이지와 같은 것. 직접 고치지 말고 finder/index.html을 고친 뒤 sync.py 실행 */
+/*FD-START*/
+const FD=(()=>{/* 시술: 이름, 설명, 회복 d(0 당일 · 1 2~3일 · 2 일주일 안팎), 통증 p(0~3), 방식 w(1 한 번 · 2 나눠서), 계열 c(최근 시술과 겹침 확인), 횟수·간격, 홈페이지 글, 영상 */
+const T={
+ ul:['울쎄라','깊은 층까지 초음파 열을 전달하는 리프팅이에요.',1,3,1,'hifu','1회, 8~9개월 뒤 다시 확인','3_1','_1paF8AkeZA'],
+ vn:['볼뉴머','고주파로 진피층 탄력과 피부결을 관리하는 리프팅이에요.',0,1,1,'rf','1회, 6개월 간격','3_3','pJbQ0Aa6CVE'],
+ ti:['티타늄 리프팅','3가지 파장으로 탄력, 윤곽, 피부톤을 함께 관리해요.',0,1,2,'ti','한 달 간격 3회, 6~8개월 뒤 다시 상담','3_6','EjVpx0U0i_Q'],
+ sh:['슈링크 유니버스','부담 없이 시작하기 좋은 초음파 리프팅이에요.',0,1,2,'hifu','한 달 간격 3회, 3~6개월 뒤 다시 상담','3_2','sZ4IGGwzeMg'],
+ th:['민트실 리프팅','근막층에 실을 넣어 처진 부위를 당겨 주는 시술이에요.',2,3,1,'th','상담 때 안내','',''],
+ vf:['브이핏','이중턱과 심부볼처럼 턱선 주변 볼륨을 관리하는 주사예요.',1,1,2,'vf','상담 때 안내','13_1',''],
+ sd:['심부볼 타파','울쎄라, 필러, 민트실을 함께 쓰는 심부볼 프로그램이에요.',2,3,1,'hifu','상담 때 안내','',''],
+ ev:['아이 볼뉴머','눈가 전용 팁으로 눈두덩, 눈가, 눈밑 탄력을 관리해요.',0,1,1,'rf','1회, 6개월 간격','3_3','kYRGN5TSh-0'],
+ eu:['아이 울쎄라','눈가, 눈밑, 이마 처짐을 초음파로 관리해요.',1,2,1,'hifu','상담 때 안내','3_1','kYRGN5TSh-0'],
+ ra:['레디어스','꺼진 부위에 볼륨과 탄력을 더하는 시술이에요.',1,2,2,'bo','한 달 간격 2회','3_7','oM1-oUlTWXo'],
+ jv:['쥬베룩 볼륨','콜라겐 생성을 도와 꺼진 부위를 서서히 채워요.',1,2,2,'bo','한 달 간격 3회','',''],
+ fi:['필러','꺼지거나 패인 부위에 바로 볼륨을 채워요.',1,2,1,'fi','1회, 필요하면 리터치','6_1','D8iEx6GAcGw'],
+ nf:['주름 필러','묽은 필러로 패인 목주름을 자연스럽게 올려요.',1,2,2,'fi','깊이에 따라 다르고, 나눠 받을수록 좋아져요','6_1',''],
+ wb:['주름 보톡스','이마, 미간, 눈가처럼 표정으로 생기는 주름에 써요.',0,1,1,'bt','3~4개월 간격','',''],
+ mb:['턱 보톡스','씹는 근육을 줄여 사각턱 라인을 정돈해요.',0,1,1,'bt','6개월 간격','',''],
+ sg:['침샘 보톡스','귀 아래 도톰한 침샘 부위 라인을 정돈해요.',0,1,1,'bt','6개월 간격','',''],
+ sb:['얼굴전체 스킨보톡스','피부층에 얕게 넣어 모공, 피지, 잔주름을 함께 정돈해요.',1,1,1,'bt','3개월 간격','2_5','hYDmIDvJqoU'],
+ sn:['목 스킨보톡스','목 피부층에 얕게 넣어 잔주름을 정돈해요.',1,1,1,'bt','3개월 간격','',''],
+ bb:['종아리 · 승모근 보톡스','발달한 근육을 줄여 라인을 정돈해요.',0,1,1,'bt','상담 때 안내','',''],
+ lt:['레블라이트 토닝','넓게 퍼진 기미와 색소를 여러 번에 나눠 관리해요.',0,0,2,'la','1~2주 간격 10회 이상','4_1','eRL5omztRH4'],
+ cl:['클라리티 + 크라이오','진한 잡티와 주근깨를 집중 관리하고 진정까지 해요.',2,1,1,'la','상담 때 안내','4_1','CIjnBVNEfLs'],
+ ge:['제네시스','붉은기와 피부톤을 부드럽게 정돈하는 레이저예요.',0,0,2,'la','상담 때 안내','4_1','7-aACZY4dbo'],
+ sp:['점 · 비립종 · 사마귀 제거','CO2 레이저로 부위별로 제거해요.',2,1,1,'x','개수와 크기에 따라 안내','4_2','tzX08wn-AO0'],
+ sx:['실펌X','바늘 고주파로 모공, 요철, 흉터, 홍조를 관리해요.',1,2,2,'sx','2~4주 간격','7_5','IZxBp8HW228'],
+ ex:['실펌X + 엑소좀 + LDM','바늘 고주파로 길을 열고 재생 성분을 넣어요.',1,2,2,'sx','2~4주 간격','7_5',''],
+ js:['실펌X + 무통 물광쥬베룩','피부결과 요철, 속탄력을 함께 관리해요.',1,2,2,'sx','상담 때 안내','7_5',''],
+ rj:['리쥬란HB플러스','속건조와 피부결에 쓰는, 통증을 줄인 스킨부스터예요.',1,1,2,'bo','2~4주 간격 3회','8_1','bNGsLkzkWus'],
+ re:['리쥬란HB플러스 (눈밑)','얇은 눈밑 피부결과 잔주름을 관리해요.',1,1,2,'bo','2~4주 간격 3회','8_1','NZo_XqvhhaE'],
+ rt:['리투오','진피 속 콜라겐 환경을 채워 주는 스킨부스터예요.',1,2,2,'bo','한 달 간격 3회','8_5','RmIyXzqbdH8'],
+ bl:['벨로테로 리바이브','홍조, 예민함, 속건조에 쓰는 스킨부스터예요.',1,2,2,'bo','상담 때 안내','8_7','IeM8ZiFVooY'],
+ gw:['고우리','얇아진 피부의 탄력과 속볼륨을 관리하는 스킨부스터예요.',1,2,2,'bo','한 달 간격 3회, 또는 두 달 간격 2~3회','8_6','IeM8ZiFVooY'],
+ pt:['에토좀 골드 PTT','염증성 여드름과 피지를 관리하는 시술이에요.',0,1,2,'ac','상담 때 안내','5_2','SDb1MExPQSs'],
+ sc:['스케일링 + 아큐레이저','각질과 피지를 정리하고 여드름 피부를 진정시켜요.',0,1,2,'ac','상담 때 안내','5_1','96VYSAu8qCs'],
+ aq:['프리미엄 아쿠아필','압출과 함께 피지, 각질을 정리하는 기본 관리예요.',0,0,2,'ca','상담 때 안내','7_4',''],
+ ld:['LDM 관리','초음파로 예민해진 피부를 진정시키는 관리예요.',0,0,2,'ca','상담 때 안내','7_4',''],
+ hw:['클라리티 프로 제모 (여성)','얼굴 솜털부터 바디까지 부위별로 진행해요.',0,1,2,'x','상담 때 안내','12_1','7-aACZY4dbo'],
+ hm:['클라리티 프로 제모 (남성)','면도라인과 수염 제모로 매일 면도 부담을 줄여요.',0,2,2,'x','대부분 10회','12_2','WmAwaeeLmPI'],
+ lc:['라인컷','뱃살, 허벅지, 팔뚝처럼 부분 라인을 관리하는 주사예요.',1,1,2,'vf','상담 때 안내','13_1','']};
+/* 고민 → 세부 고민 → 시술별 점수(1~5). 원장님 확인표에서 바꿀 수 있음 */
+const C={
+ sag:['처짐 · 탄력','턱선, 볼, 눈가',{jaw:['턱선이 흐려졌어요',{ul:5,vn:4,ti:4,sh:3,th:2,vf:2}],dbl:['이중턱 · 심부볼이 고민이에요',{ti:4,vf:4,ul:4,sd:4,sh:2}],chk:['볼이 처져 팔자가 깊어 보여요',{ul:5,vn:4,ti:3,ra:3,th:3,jv:2}],eye:['눈두덩 · 눈꼬리가 처졌어요',{ev:5,eu:5}],all:['얼굴 전체가 탄력이 없어요',{vn:5,ti:4,ul:4,rt:2,sh:3}]}],
+ vol:['꺼짐 · 볼륨','볼, 팔자, 눈밑',{chk:['옆볼 · 앞볼이 꺼졌어요',{jv:5,ra:4,fi:3,gw:2}],fld:['팔자가 패여 보여요',{fi:5,jv:4,ra:3}],und:['눈밑이 얇고 그늘져요',{re:5,ev:4}],lip:['입술 볼륨이 고민이에요',{fi:5}]}],
+ wr:['주름 · 사각턱','표정 주름, 목주름, 턱',{upr:['이마 · 미간 · 눈가 주름',{wb:5,sb:2}],fin:['얼굴 전체 잔주름',{sb:5,rj:3,vn:3,rt:3}],nec:['목주름',{nf:5,sn:5}],jaw:['사각턱',{mb:5}],sal:['귀 아래가 도톰해요 (침샘)',{sg:5}]}],
+ pig:['색소 · 붉은기','기미, 잡티, 홍조, 점',{mel:['넓게 퍼진 기미',{lt:5,sx:3,ge:2}],frk:['진한 잡티 · 주근깨',{cl:5,lt:3}],red:['붉은기 · 홍조',{ge:5,sx:3,bl:3}],dul:['칙칙한 톤',{lt:4,ge:4,ti:3,sb:2}],mol:['점 · 비립종 · 사마귀',{sp:5}]}],
+ por:['모공 · 피부결','모공, 요철, 피지',{por:['넓은 모공',{sx:5,sb:4,vn:3}],tex:['울퉁불퉁한 요철',{sx:5,js:4,ex:4}],oil:['피지 · 번들거림',{sb:5,aq:4,pt:3}]}],
+ acn:['여드름','염증, 좁쌀, 자국',{inf:['붉고 염증 있는 여드름',{pt:5,sc:4,ex:2}],com:['좁쌀 · 블랙헤드',{sc:5,aq:5,pt:3}],mrk:['붉은 자국',{ge:5,sx:3,ex:3}],scr:['패인 흉터',{sx:5,js:4,ex:4}]}],
+ dry:['건조 · 광채','속건조, 예민함',{dry:['속당김 · 속건조',{rj:5,bl:4,ld:2}],glw:['광채가 없어요',{sb:5,rj:4,js:3}],sen:['쉽게 예민하고 붉어져요',{bl:5,ld:4,ge:3,ex:3}],thn:['피부가 얇고 푸석해요',{rt:5,gw:4,rj:4}]}],
+ bod:['제모 · 바디','제모, 군살, 근육',{hwf:['여성 제모',{hw:5}],hmf:['남성 제모',{hm:5}],fat:['뱃살 · 허벅지 · 팔뚝 라인',{lc:5}],mus:['종아리 · 승모근 라인',{bb:5}]}]};
+/* 함께 하면 좋은 조합: 병원에서 이미 같이 진행하는 구성 */
+const PAIR=['ul+vn','vn+ti','ul+ti','sx+sb','ev+re','ev+eu','vn+ra','lt+cl','sx+lt','ul+sb','vn+sb','rj+sb','nf+sn','ev+vn','sc+pt','aq+ge','pt+ge'];
+const paired=(a,b)=>PAIR.includes(a+'+'+b)||PAIR.includes(b+'+'+a);
+const REC={hifu:'울쎄라 · 슈링크',rf:'볼뉴머',ti:'티타늄 리프팅',bt:'보톡스 · 스킨보톡스',bo:'스킨부스터 · 레디어스',fi:'필러',sx:'실펌X'};
+const DT=['당일 일상 가능한 편','2~3일 정도','일주일 안팎'];
+/* 답 → 점수. a={c:[[고민,세부],…],d,p,w,k,r:[]} */
+function score(a){const W=[1,.8];return Object.entries(T).map(([k,t])=>{
+ const hit=a.c.map(([c,s],i)=>(C[c][2][s][1][k]||0)*W[i]),base=hit.reduce((x,y)=>x+y,0)*2;if(!base)return null;
+ if(a.r.includes(t[5]))return null;                              // 최근 받은 계열은 빼고 안내만
+ let s=base-Math.max(0,t[2]-a.d)*4;                              // 회복 기간이 넘치면 크게 감점 (다른 방법이 없을 때만 나옴)
+ s-=a.p?t[3]*1.5:t[3]*.3;                                        // 통증 걱정
+ if(a.w&&a.w!==t[4])s-=2;                                        // 한 번에 / 나눠서
+ if(a.k==='sen')s+=({bl:2,ld:2,ge:1,ex:1,cl:-2,sc:-1}[k]||0);      // 피부 타입
+ if(a.k==='dry')s+=({rj:2,bl:1.5,ld:1,aq:-1}[k]||0);
+ if(a.k==='oil')s+=({sb:1.5,aq:1.5,sc:1,pt:1,sx:.5}[k]||0);
+ return{k,s,hit}}).filter(Boolean).sort((x,y)=>y.s-x.s||(x.k<y.k?-1:1))}
+function pick(a){const L=score(a);if(!L.length)return{main:null,more:[]};const m=L[0],more=[];
+ const open=a.c.map((_,i)=>i).filter(i=>!m.hit[i]);
+ const add=(x,why)=>{if(x&&x!==m&&!more.some(y=>y.k===x.k)&&more.length<2)more.push({...x,why})};
+ for(const i of open)add(L.find(x=>x.hit[i]),'two');              // 두 번째 고민을 맡을 시술
+ const rest=L.filter(x=>x!==m&&!more.some(y=>y.k===x.k)&&T[x.k][5]!==T[m.k][5]&&!more.some(y=>T[y.k][5]===T[x.k][5]));
+ const F=x=>x.s>0&&m.s>0;add(rest.find(x=>F(x)&&paired(x.k,m.k)&&x.s>=m.s*.35),'pair');
+ if(more.length<2)add(L.filter(x=>x!==m&&!more.some(y=>y.k===x.k)&&F(x)&&x.s>=m.s*.4)[0],'alt');
+ return{main:m,more}}
+return{T,C,REC,DT,pick}})();
+/*FD-END*/
+const FSAFE={preg:'임신 · 수유 중이에요',kel:'켈로이드 체질이에요',inf:'시술 부위에 상처나 염증이 있어요',med:'피 묽게 하는 약 · 먹는 여드름약을 먹고 있어요',dev:'심장박동기 등 몸에 넣은 기기가 있어요',ill:'치료 중인 질환이 있어요'};
+/* 최근 3개월 기록 → 점수표의 시술 계열 */
+const FC={ul:'hifu',eu:'hifu',sh:'hifu',es:'hifu',vn:'rf',ev:'rf',ti:'ti',sb:'bt',wb:'bt',mb:'bt',hy:'bt',rh:'bo',rj:'bo',jv:'bo',js:'bo',rt:'bo',go:'bo',be:'bo',ra:'bo',ql:'bo',fl:'fi',sf:'sx',qa:'sx',qb:'sx',qc:'sx',qd:'sx',mx:'sx'};
+const fRec=()=>[...new Set(D.items.filter(i=>diff(i.date)>=-92).flatMap(i=>[FC[i.t],/실펌X/.test(i.product||'')?'sx':'',i.t==='mx'?'bo':'']).filter(Boolean))];
+const fNew=()=>({step:0,c:[],d:null,p:null,w:null,k:null,x:null});
+const fb=(q,v,l,s,on)=>`<button data-a="fq" data-q="${q}" data-k="${v}" aria-pressed="${!!on}">${l}${s?`<small>${s}</small>`:''}</button>`;
+const fg=(h,b)=>`<div class="stk">${h?`<div class="lb" style="margin:0">${h}</div>`:''}<div class="fo">${b}</div></div>`;
+const FS=[
+ f=>['어떤 고민이 있으세요?','2개까지 고를 수 있어요. 더 신경 쓰이는 것부터 눌러 주세요.',fg('',Object.entries(FD.C).map(([k,x])=>{const n=f.c.findIndex(y=>y[0]===k);return fb('c',k,(n>=0&&f.c.length>1?`${n+1}. `:'')+x[0],x[1],n>=0)}).join('')),f.c.length],
+ f=>['조금 더 자세히 알려 주세요','',f.c.map(([c,s])=>fg(FD.C[c][0],Object.entries(FD.C[c][2]).map(([k,x])=>fb('s.'+c,k,x[0],'',s===k)).join(''))).join(''),f.c.every(x=>x[1])],
+ f=>['어떤 방식이 편하세요?','',fg('회복 기간',['바로 일상으로|화장, 출근 바로','2~3일은 괜찮아요|약한 붓기 정도','일주일도 괜찮아요|딱지, 멍도 괜찮아요'].map((x,i)=>fb('d',i,...x.split('|'),f.d===i)).join(''))+fg('통증',fb('p',1,'많이 걱정돼요','',f.p===1)+fb('p',0,'참을 만해요','',f.p===0))+fg('받는 방식',fb('w',1,'한 번에','자주 오기 어려워요',f.w===1)+fb('w',2,'나눠서 꾸준히','조금씩 여러 번',f.w===2)+fb('w',0,'상관없어요','',f.w===0)),[f.d,f.p,f.w].every(x=>x!==null)],
+ f=>['지금 피부는 어떤가요?','',fg('피부 타입',[['dry','건조해요'],['oil','피지가 많아요'],['sen','예민해요'],['nor','보통이에요']].map(([k,l])=>fb('k',k,l,'',f.k===k)).join(''))+`<div class="card"><b>최근 3개월 안에 받은 시술</b><span>${fRec().map(x=>FD.REC[x]).join(', ')||'기록에 없어요'}</span><span class="s">내 기록에서 가져왔어요. 다른 곳에서 받은 시술이 있으면 직접 기록해 두면 같이 봐요.</span></div>`,f.k],
+ f=>['마지막으로 확인할게요','해당하는 것이 있으면 상담을 먼저 안내해 드려요. 고른 답은 저장하지 않아요.',fg('',fb('x','','해당 없어요','',f.x&&!f.x.length)+Object.entries(FSAFE).map(([k,l])=>fb('x',k,l,'',f.x?.includes(k))).join('')),f.x]];
+const fMine=f=>f.c.map(([c,s])=>`${FD.C[c][0]}: ${FD.C[c][2][s][0]}`);
+const fWhy=(f,x)=>{const t=FD.T[x.k],L=[];f.c.forEach(([c,s],i)=>{if(x.hit[i])L.push(`「${FD.C[c][2][s][0]}」 고민에 쓰는 시술이에요`)});L.push(t[2]<=f.d?'회복 기간이 고르신 범위 안이에요':'원하신 회복 기간보다 조금 더 걸릴 수 있어요');if(f.p===1&&t[3]<=1)L.push('통증 부담이 적은 편이에요');if(f.w&&f.w===t[4])L.push(f.w===1?'한 번에 받는 방식이에요':'나눠서 꾸준히 받는 방식이에요');if(x.why==='pair')L.push('먼저 볼 시술과 함께 진행하기도 하는 조합이에요');return L};
+const fCard=(f,x,l,m)=>{const t=FD.T[x.k];return `<div class="${m?'next':'card'}"><span class="s">${l}</span>${m?`<strong>${t[0]}</strong>`:`<b class="big">${t[0]}</b>`}<span>${t[1]}</span><ul class="fw">${fWhy(f,x).map(y=>`<li>${y}</li>`).join('')}</ul><div class="row"><span class="s">횟수 · 간격</span><span>${t[6]}</span></div><div class="row"><span class="s">회복 기간</span><span>${FD.DT[t[2]]}</span></div>${t[8]?`<a class="b" href="https://www.youtube.com/watch?v=${t[8]}" target="_blank" rel="noopener">원장님 영상</a>`:''}</div>`};
+const fTxt=(f,R,r)=>`안녕하세요. 나시다에서 「나에게 맞는 시술」을 해 봤어요.\n고민: ${fMine(f).join(' / ')}\n회복: ${['바로 일상','2~3일','일주일'][f.d]} · 통증: ${f.p?'많이 걱정돼요':'참을 만해요'} · 방식: ${['상관없음','한 번에','나눠서'][f.w]}${r.length?`\n최근 받은 시술: ${r.map(x=>FD.REC[x]).join(', ')}`:''}${f.x.length?`\n미리 알려 드려요: ${f.x.map(x=>FSAFE[x]).join(', ')}`:R?.main?`\n결과: ${[R.main,...R.more].map(x=>FD.T[x.k][0]).join(', ')}`:''}\n상담 받고 싶어요.`;
 const V={
+find(){const f=S.fd||=fNew(),H=`<div class="hd"><button class="ic" data-a="fback" aria-label="뒤로">${IC.back}</button><h2>나에게 맞는 시술</h2></div>`;
+ if(f.step<5){const[h,s,b,ok]=FS[f.step](f);return H+`<div class="bd"><div class="stk"><span class="s">${f.step+1} / 5</span><b class="big" style="font-size:23px">${h}</b>${s?`<span class="s" id="f-s">${s}</span>`:''}</div>${b}</div><div class="ft"><button class="b p" data-a="fgo" ${ok?'':'disabled'}>${f.step===4?'결과 보기':'다음'}</button></div>`}
+ const r=fRec(),stop=f.x.length,R=stop?null:FD.pick({c:f.c,d:f.d,p:f.p,w:f.w,k:f.k,r}),all=R?.main?[R.main,...R.more]:[],miss=R?.main?f.c.filter((_,i)=>!all.some(x=>x.hit[i])).map(([c,s])=>FD.C[c][2][s][0]):[];S.fdt=fTxt(f,R,r);
+ return H+`<div class="bd">${all.length?`<div class="stk"><b class="big" style="font-size:23px">이런 시술을 상담해 보세요</b><span class="s">${fMine(f).join(' · ')}</span></div>${all.map((x,i)=>fCard(f,x,i?{two:'두 번째 고민에 볼 시술',pair:'함께 보면 좋은 시술',alt:'다른 방법'}[x.why]:'먼저 볼 시술',!i)).join('')}`:`<div class="next"><strong>${stop?'먼저 상담해 주세요':'상담에서 함께 정해요'}</strong><span>${stop?`「${f.x.map(x=>FSAFE[x]).join('」, 「')}」를 고르셨어요. 받을 수 있는 시술과 시기가 달라서 원장님이 직접 보고 안내해 드려요.`:'최근 받은 시술과 시기를 보고 원장님이 정해 드려요.'}</span></div>`}
+ ${miss.length?`<div class="warn">「${miss.join('」, 「')}」 고민은 최근 받은 시술과 겹쳐서, 시기를 보고 상담 때 정해 드려요.</div>`:''}${r.length&&!stop?`<div class="warn">최근 ${r.map(x=>FD.REC[x]).join(', ')} 시술을 받은 기록이 있어서 같은 계열은 뺐어요.</div>`:''}
+ <p class="s">상담을 돕는 참고용이에요. 정확한 시술은 진료 후 피부 상태에 맞춰 정해요. 결과와 회복 기간은 개인에 따라 다르고, 붓기·멍·붉어짐 같은 부작용이 있을 수 있어요.</p><button class="b" data-a="fre">처음부터 다시 하기</button></div><div class="ft"><button class="b" data-a="fcopy">결과 복사</button><a class="b p" href="${LINK.kakao}" target="_blank" rel="noopener" data-a="fcopy">카톡 상담</a></div>`},
 home(){const L=latest(),P=passes()[0],c=L.filter(x=>T[x.i.t].care&&-diff(x.i.date)<=28);
  return `<div class="hd"><h2 class="logo">나시다<small>나의 시술 다이어리</small></h2></div><div class="bd">
  ${L.length?'':`<div class="card"><b class="big">아직 기록이 없어요</b><span class="s">병원에서 받은 QR을 찍거나 직접 적어 보세요. 사파리에서 기록을 복사해 왔다면 아래 「QR 찍기」에서 붙여 넣어 주세요.</span></div>`}
@@ -309,6 +412,7 @@ home(){const L=latest(),P=passes()[0],c=L.filter(x=>T[x.i.t].care&&-diff(x.i.dat
  return k===0&&at?`<div class="hero"><span class="s">다가오는 시술</span><span class="nm">${esc(nm(i))}</span><span class="dd ${diff(at)>0&&diff(at)<=60?'':'ko'}">${dLabel(at)}</span><span>${when}</span>${past}<div class="two"><button class="b" data-a="go" data-s="detail" data-k="${i.t}">자세히</button><a class="b p" href="${LINK.book}" target="_blank" rel="noopener">예약하기</a></div></div>`
  :`<button class="card" data-a="go" data-s="detail" data-k="${i.t}"><span class="row"><span class="big">${esc(nm(i))}</span>${at?`<span class="d ${dLabel(at)[0]==='D'?'':'ko'}">${dLabel(at)}</span>`:''}</span>${bars(i)}<span>${when}</span>${past}</button>`}).join('')}
  ${P?`<button class="card" data-a="go" data-s="pass"><span class="row"><span class="big">내 금액권</span><span class="d ko">잔액 ${won(P.bal)} ›</span></span></button>`:''}
+ <button class="card" data-a="find"><span class="row"><span class="big">나에게 맞는 시술</span><span class="d ko">찾아보기 ›</span></span><span class="s">고민과 내 기록을 보고 상담해 볼 시술을 골라 줘요</span></button>
  ${c.length?`<div class="lb">오늘의 홈케어 <span class="s">원장님 검토 전 초안</span></div>${c.map(x=>careNow(x.i)).join('')}`:''}
  </div><div class="ft"><button class="b" data-a="new">+ 직접 기록</button><button class="b p" data-a="go" data-s="scan">${IC.qr}QR 찍기</button></div>${nav()}`},
 log(){const g={};for(const i of D.items)(g[i.v]??=[]).push(i);
@@ -397,7 +501,12 @@ const seen=r=>{const had=D.visits[r.r],live=D.items.some(i=>i.v===r.r),same=had&
  const other=had&&live?null:D.items.find(i=>i.v!==r.r&&i.src==='qr'&&i.date===r.date)?.v;
  return{dup:!!(same&&live),re:!!(had&&live&&!same),other}};
 const open=r=>{if(!r){toast('나시다 기록이 아니에요. 링크를 끝까지 복사했는지 봐 주세요');return}S.in=r;S.memo='';if(!S.stack.length||S.stack.at(-1).s!=='confirm')S.stack.push({s:'confirm'});S.sheet=null;draw()};
+const fTop=()=>{draw();const b=app.querySelector('.bd');if(b)b.scrollTop=0};
+const fTog=(L,v)=>{L=L||[];return v===''?[]:L.includes(v)?(L.length>1?L.filter(x=>x!==v):null):[...L,v]};
 const A={
+ find(){S.fd=fNew();go('find')},fre(){S.fd=fNew();fTop()},fgo(){S.fd.step++;fTop()},fback(){if(S.fd?.step){S.fd.step--;fTop()}else A.back()},
+ fcopy(){copy(S.fdt,'복사했어요. 카톡 창에 붙여 넣어 주세요')},
+ fq(d){const f=S.fd,{q,k:v}=d;if(q==='c'){const i=f.c.findIndex(x=>x[0]===v);if(i>=0)f.c.splice(i,1);else if(f.c.length<2)f.c.push([v,'']);else{toast('2개까지 고를 수 있어요');return}}else if(q.startsWith('s.'))f.c.find(x=>x[0]===q.slice(2))[1]=v;else if(q==='k')f.k=v;else if(q==='x')f.x=fTog(f.x,v);else f[q]=+v;draw();app.querySelector(`[data-q="${q}"][data-k="${v}"]`)?.focus({preventScroll:true})},
  back(){S.stack.pop();if(['done','confirm'].includes(S.stack.at(-1)?.s))S.stack=[];S.sheet=null;draw()},
  tab:d=>home(d.k),go:d=>go(d.s,d.k),
  sheet(d){S.sheet={k:d.k,t:d.t};draw()},close(){S.sheet=null;draw()},
