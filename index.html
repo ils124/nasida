@@ -104,6 +104,11 @@ button.card{text-align:left;width:100%}
 .led{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border-top:1px solid var(--line);padding-top:14px}.led>:nth-child(even){text-align:right}
 .st b{display:block;font:400 34px/1.15 var(--num)}
 .tabs{border-bottom:1px solid var(--line);gap:0}.tabs button{border:0;background:none;min-height:44px;font-size:14px;color:var(--sub);margin-bottom:-1px;border-bottom:1px solid transparent}.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--ink);font-weight:500}
+.mh{display:flex;align-items:center;justify-content:space-between;margin:0 -10px}.mh b{font:500 19px/1.4 var(--serif)}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.mg>span{font-size:13px;color:var(--sub);padding-bottom:6px}
+.mg button{border:0;background:none;padding:0;min-height:46px;display:grid;place-items:center}.mg i,.lg i{font-style:normal;border-radius:50%;border:1px solid transparent}.mg i{width:36px;height:36px;display:grid;place-items:center;font-size:15px}
+.mg .t i{font-weight:700;text-decoration:underline;text-underline-offset:4px}.mg .x i,.lg .x{border-color:var(--sage)}.mg .g i,.lg .g{background:var(--sage);color:#fff}.mg button[aria-pressed=true]{background:var(--mist)}
+.lg{display:flex;gap:16px;align-items:center;min-height:32px}.lg span{display:flex;gap:6px;align-items:center}.lg i{width:12px;height:12px}.lg button{margin-left:auto;border:0;background:none;min-height:44px;margin-block:-6px;padding:0;text-decoration:underline;color:var(--deep)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:44px;border-radius:2px;border:1px solid var(--edge);background:none;padding:0 14px;font-size:14px}
 .chips button[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
@@ -226,6 +231,10 @@ const num=v=>{const t=String(v??'').replace(/[,\s원]/g,'');return /^\d{1,9}$/.t
 const nth=i=>i.used>1?`${i.n-i.used+1}${i.used>2?'~':'·'}${i.n}`:i.n;
 /* 실펌X 패키지는 그날 받은 것으로 이름을 보여 줌 */
 const pkd=i=>i.t==='qa'&&i.product;
+/* 패키지에서 그날 받은 것 고르기: 하나만 고르면 바뀌고, 여러 회차를 썼거나 여러 개 가능한 패키지는 켜고 끔 */
+const pks=i=>T[i.t].multi||T[i.t].pick;
+const pkOn=(i,x)=>String(i.product||'').split(' + ').includes(T[x].name);
+const pkSet=(i,x)=>{const L=pks(i).filter(y=>pkOn(i,y));i.product=((T[i.t].multi||i.used>1)?(L.includes(x)&&L.length>1?L.filter(y=>y!==x):[...new Set([...L,x])]):[x]).map(y=>T[y].name).join(' + ')};
 const BX={wb:'보톡스',mb:'보톡스',sb:'스킨보톡스',hy:'다한증 보톡스'};
 const btx=i=>{if(!BX[i.t]||!i.product||/보톡스/.test(i.product))return null;const b=(i.product.match(/국산|제오민|엘러간/g)||[]).join('·'),a=i.product.replace(/국산|제오민|엘러간/g,'').replace(/[\s·,]+$/,'').trim();return a?{n:(i.t==='mb'&&/^[가-힣]{1,2}$/.test(a)?a:a+' ')+BX[i.t],b}:null};
 const nm=i=>pkd(i)?`실펌X + ${i.product} + 크라이오`:btx(i)?.n||T[i.t].name;
@@ -275,12 +284,23 @@ const dLabel=at=>{const n=diff(at);return n>60?Math.round(n/30.4)+'개월 뒤':n
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;   // 홈 화면에서 연 앱인지
 const INAPP=(navigator.userAgent.match(/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i)||[''])[0];
 const S={tab:'home',stack:[],sheet:null,care:{},form:null,in:null,paste:'',memo:'',os:/iPhone|iPad|Mac/.test(navigator.userAgent)?'ios':'and'};
+try{S.cv=localStorage.getItem('nasida.view')||''}catch{}
 const IC={back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',qr:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>'};
 const head=t=>`<div class="hd"><button class="ic" data-a="back" aria-label="뒤로">${IC.back}</button><h2>${esc(t)}</h2></div>`;
 const nav=()=>`<nav class="nav" aria-label="메뉴">${[['home','홈'],['log','기록'],['event','이벤트'],['care','홈케어'],['set','설정']].map(([k,n])=>`<button data-a="tab" data-k="${k}" ${S.tab===k?'aria-current="page"':''}>${n}</button>`).join('')}</nav>`;
 const bars=i=>i.n&&i.total<=10?`<div class="bar">${Array.from({length:i.total},(_,k)=>`<i class="${k<i.n?'f':''}"></i>`).join('')}</div>`:'';
 const qrSvg=txt=>{try{const q=qrcode(0,'L');q.addData(txt);q.make();return q.createSvgTag({scalable:true,margin:8})}catch{return '<p>QR을 만들 수 없어요. 내용을 줄여 주세요.</p>'}};
 
+const visit=v=>{const e=D.visits[v.v]||{};return `<div class="visit"><span class="dn">${+v.date.slice(8)}</span><div><span class="s">${esc(v.x[0].clinic)}</span>${v.x.map(i=>`<button class="del" style="white-space:normal;text-align:left;color:var(--ink);padding:0;font-size:15px;min-height:36px" data-a="go" data-s="detail" data-k="${i.t}"><b>${esc(nm(i))}</b> ${esc(amt(i))}</button>`).join('')}${e.cut?`<span class="s">금액권 −${won(e.cut)}</span>`:''}${e.memo?`<span class="s">메모: ${esc(e.memo)}</span>`:''}</div></div>`};
+/* 앱 안 달력: 채운 동그라미 = 받은 날, 빈 동그라미 = 다음 시기(대략) */
+const month=vs=>{const m=S.cm||today().slice(0,7),f=day(m+'-01'),n=new Date(f.getFullYear(),f.getMonth()+1,0).getDate(),N=latest().filter(x=>x.at),pick=S.cd&&S.cd.startsWith(m)?S.cd:'',inn=d=>pick?d===pick:d.startsWith(m);
+ const cells=Array.from({length:n},(_,k)=>{const d=`${m}-${String(k+1).padStart(2,'0')}`,g=vs.some(v=>v.date===d),x=N.some(v=>v.at===d);return `<button data-a="cday" data-k="${d}" class="${g?'g':''} ${x?'x':''} ${d===today()?'t':''}" ${k?'':`style="grid-column:${f.getDay()+1}"`} aria-pressed="${d===pick}" aria-label="${k+1}일${d===today()?' 오늘':''}${g?' 받은 시술 있음':''}${x?' 다음 시기':''}"><i>${k+1}</i></button>`}).join('');
+ const A1=vs.filter(v=>inn(v.date)),B1=N.filter(v=>inn(v.at)),w=pick?`${+pick.slice(8)}일`:`${+m.slice(5)}월`;
+ return `<div class="mh"><button class="ic" data-a="cmove" data-k="-1" aria-label="지난달">${IC.back}</button><b aria-live="polite">${m.slice(0,4)}년 ${+m.slice(5)}월</b><button class="ic" data-a="cmove" data-k="1" aria-label="다음 달" style="transform:scaleX(-1)">${IC.back}</button></div>
+ <div class="mg"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>${cells}</div>
+ <div class="lg s"><span><i class="g"></i>받은 날</span><span><i class="x"></i>다음 시기쯤</span>${m!==today().slice(0,7)?'<button data-a="cmove" data-k="0">이번 달로</button>':''}</div>
+ ${A1.length?`<div class="lb s">${w}에 받은 시술</div>${A1.map(visit).join('')}`:''}${B1.length?`<div class="lb s">${w} 다음 시기</div>${B1.map(({i,at})=>`<button class="card" data-a="go" data-s="detail" data-k="${i.t}"><span class="row"><span class="big">${esc(nm(i))}</span><span class="s">${about(at)}</span></span></button>`).join('')}`:''}${A1.length||B1.length?'':`<p class="s">${w}에는 기록이 없어요.</p>`}
+ ${pick&&pick<=today()?`<button class="b" data-a="new" data-k="${pick}">이날 받은 시술 적기</button>`:''}`};
 const V={
 home(){const L=latest(),P=passes()[0],c=L.filter(x=>T[x.i.t].care&&-diff(x.i.date)<=28);
  return `<div class="hd"><h2 class="logo">나시다<small>나의 시술 다이어리</small></h2></div><div class="bd">
@@ -296,8 +316,8 @@ log(){const g={};for(const i of D.items)(g[i.v]??=[]).push(i);
  const y=String(new Date().getFullYear()),yr=vs.filter(v=>v.date.startsWith(y));
  const left=latest().reduce((s,{i})=>s+(i.n?i.total-i.n:0),0),P=passes()[0];let m='';
  return `<div class="hd"><h2 class="t">내 시술 기록</h2></div><div class="bd"><div class="${P?'three':'two'} stats"><div class="st"><span class="s">올해 방문</span><b>${new Set(yr.map(v=>v.date)).size}</b></div><div class="st"><span class="s">남은 회차</span><b>${left}</b></div>${P?`<button class="st" data-a="go" data-s="pass"><span class="s">금액권 잔액 ›</span><b style="font-size:22px;line-height:1.8">${Number(P.bal).toLocaleString('ko-KR')}</b></button>`:''}</div>
- ${vs.map(v=>{const k=v.date.slice(0,7),h=k!==m?`<div class="lb s">${k.slice(0,4)===y?'':k.slice(0,4)+'년 '}${+k.slice(5)}월</div>`:'';m=k;const e=D.visits[v.v]||{};
- return `${h}<div class="visit"><span class="dn">${+v.date.slice(8)}</span><div><span class="s">${esc(v.x[0].clinic)}</span>${v.x.map(i=>`<button class="del" style="white-space:normal;text-align:left;color:var(--ink);padding:0;font-size:15px;min-height:36px" data-a="go" data-s="detail" data-k="${i.t}"><b>${esc(nm(i))}</b> ${esc(amt(i))}</button>`).join('')}${e.cut?`<span class="s">금액권 −${won(e.cut)}</span>`:''}${e.memo?`<span class="s">메모: ${esc(e.memo)}</span>`:''}</div></div>`}).join('')||'<div class="card">아직 기록이 없어요.</div>'}</div>${nav()}`},
+ <div class="two tabs"><button data-a="lv" data-k="" aria-pressed="${!S.cv}">목록</button><button data-a="lv" data-k="1" aria-pressed="${!!S.cv}">달력</button></div>
+ ${S.cv?month(vs):vs.map(v=>{const k=v.date.slice(0,7),h=k!==m?`<div class="lb s">${k.slice(0,4)===y?'':k.slice(0,4)+'년 '}${+k.slice(5)}월</div>`:'';m=k;return h+visit(v)}).join('')||'<div class="card">아직 기록이 없어요.</div>'}</div>${nav()}`},
 event(){const on=EV&&EV.start<=today()&&today()<=EV.end,d=x=>{const z=day(x);return `${z.getMonth()+1}월 ${z.getDate()}일`};
  return `<div class="hd"><h2 class="t">이벤트</h2></div><div class="bd"><div class="next"><span>마이미의원</span><strong>${on?esc(EV.title):'이번 달 이벤트'}</strong><span class="s">${on?`${d(EV.start)} ~ ${d(EV.end)}`:'홈페이지에서 확인해 주세요'}</span><a class="b" href="${LINK.ev}" target="_blank" rel="noopener">가격과 조건 보기 ›</a></div>
  ${on?EV.groups.map(([g,L])=>`<div class="card"><b class="big">${esc(g)}</b>${L.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`).join(''):''}
@@ -312,7 +332,7 @@ set(){return `<div class="hd"><h2 class="t">설정</h2></div><div class="bd">
 detail({k}){const L=of(k),t=T[k],i=L[0];if(!i)return head(t.name)+'<div class="bd"><div class="card">기록이 없어요.</div></div>';const at=nextOf(i),m=t.next(i.n,i.total);
  return head(t.name)+`<div class="bd"><div class="next"><span>${i.next?'내가 바꾼 날짜':m?`다음 시기 (지난 시술에서 ${m}개월)`:'다음 시기'}</span><strong>${at?about(at):'아직 안 정했어요'}</strong>${at?'':'<span>병원에서 들은 날짜를 적어 주세요.</span>'}<button class="b" data-a="sheet" data-k="next" data-t="${k}">${at?'날짜 바꾸기':'날짜 적기'}</button></div>
  ${at?(REAL?calBtn(i,k):`<button class="b" data-a="sheet" data-k="cal" data-t="${k}">휴대폰 달력에 넣기</button>`):''}
- <div class="lb">받은 기록</div>${L.map(x=>`<button class="card" data-a="edit" data-k="${x.id}"><span class="row"><span>${dot(x.date)}<br><span class="s">${esc(x.clinic)}</span></span><b>${esc(amt(x))||'기록'}</b></span></button>`).join('')}<p class="s">기록을 누르면 고치거나 지울 수 있어요.</p>
+ <div class="lb">받은 기록</div>${L.map(x=>`<button class="card" data-a="edit" data-k="${x.id}"><span class="row"><span>${dot(x.date)}<br><span class="s">${esc(x.clinic)}</span></span><b>${esc([pkd(x)?x.product:'',amt(x)].filter(Boolean).join(' · '))||'기록'}</b></span></button>`).join('')}<p class="s">기록을 누르면 고치거나 지울 수 있어요.</p>
  <div class="lb">홈케어</div><div class="card">${careBox(k)}</div>
  <a class="card" style="color:inherit;text-decoration:none;gap:2px" href="${t.video||LINK.yt}" target="_blank" rel="noopener"><span class="s">닥터마이미 · 유튜브</span><b>${t.video?`원장님이 설명하는 ${t.name}`:'원장님 영상 보러 가기'} ›</b></a></div>
  <div class="ft"><a class="b" href="${LINK.kakao}" target="_blank" rel="noopener">카톡 문의</a><a class="b p" href="${LINK.book}" target="_blank" rel="noopener">예약하기</a></div>`},
@@ -343,7 +363,7 @@ start(){const r=S.in,ios=S.os==='ios',SHARE='<svg width="22" height="22" viewBox
 privacy(){const L=[['저장하는 곳','시술 기록·메모·금액권 내역은 이 휴대폰 브라우저 안에만 있어요. 병원이나 다른 서버로 보내지 않아요.'],['병원 QR','시술, 날짜, 회차, 금액권 숫자만 들어 있어요. 이름·연락처·차트번호는 넣지 않아요.'],['종이 보관','QR 종이를 다른 사람이 찍으면 그날 받은 시술을 볼 수 있어요. 저장한 뒤에는 버려 주세요.'],['접속 기록','앱 화면을 불러올 때 사이트 운영 업체에 접속 주소(IP)가 남을 수 있어요. 달력에 넣을 때는 알림 날짜만 전달되고 시술 이름은 전달되지 않아요.'],['지워지는 경우','인터넷 사용 기록을 지우거나, 앱을 삭제하거나, 휴대폰을 바꾸면 기록이 사라져요. 가끔 백업해 주세요.'],['참고용 기록','병원의 공식 진료기록이 아니에요. 홈케어와 다음 시기는 참고용이고, 의학적 판단은 진료로 확인해 주세요.']];
  return head('내 기록은 어디에 저장되나요?')+`<div class="bd">${L.map(x=>`<div class="card"><b class="big">${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`},
 form(){const f=S.form,t=T[f.t];return head(f.id?'기록 고치기':'직접 기록')+`<div class="bd">${f.id?`<div class="big">${t.name}</div>`:`<div class="lb">어떤 시술을 받았나요?</div><div class="chips">${groups(k=>k===f.t)}</div>`}
- ${t?`<label class="f">받은 날<input type="date" id="f-date" data-f="date" max="${today()}" value="${esc(f.date)}"></label><div class="two"><label class="f">제품·부위 (선택)<input id="f-product" data-f="product" maxlength="30" value="${esc(f.product)}"></label>${t.noAmt?'':`<label class="f">${t.unit?`양 (${t.unit}, 선택)`:'양 (선택)'}<input id="f-amount" data-f="amount" maxlength="8" inputmode="decimal" value="${esc(f.amount)}"></label>`}</div>
+ ${t?`<label class="f">받은 날<input type="date" id="f-date" data-f="date" max="${today()}" value="${esc(f.date)}"></label>${pks(f)?`<div class="f">그날 받은 것<div class="chips" style="color:var(--ink)">${pks(f).map(x=>`<button data-a="fpk" data-k="${x}" aria-pressed="${pkOn(f,x)}">${T[x].name}</button>`).join('')}</div></div>`:''}<div class="two">${pks(f)?'':`<label class="f">제품·부위 (선택)<input id="f-product" data-f="product" maxlength="40" value="${esc(f.product)}"></label>`}${t.noAmt?'':`<label class="f">${t.unit?`양 (${t.unit}, 선택)`:'양 (선택)'}<input id="f-amount" data-f="amount" maxlength="8" inputmode="decimal" value="${esc(f.amount)}"></label>`}</div>
  <div class="two"><label class="f">이번 회차 (선택)<input id="f-n" data-f="n" inputmode="numeric" maxlength="2" value="${esc(f.n)}"></label><label class="f">총 회차<input id="f-total" data-f="total" inputmode="numeric" maxlength="2" value="${esc(f.total)}"></label></div>
  <label class="f">병원 (선택)<input id="f-clinic" data-f="clinic" maxlength="30" placeholder="다른 병원도 괜찮아요" value="${esc(f.clinic)}"></label>`:''}</div>
  <div class="ft">${f.id?`<button class="b x" data-a="sheet" data-k="del">지우기</button>`:''}<button class="b p" data-a="saveForm" ${t?'':'disabled'}>저장</button></div>`}
@@ -388,12 +408,14 @@ const A={
   D.visits[r.r]={w:1,code:encode(r),date:r.date,ts:[...new Set(r.items.map(i=>i.t))],memo:cut(S.memo,80),cut:r.cut,bal:r.bal,buy:r.buy};save();S.paste='';S.stack=[{s:'done'}];draw()},
  os(d){S.os=d.k;draw()},care(d){S.care[d.t]=d.k;draw()},
  copyRec(){copy(BASE+encode(S.in),'복사했어요. 홈 화면의 나시다에서 붙여 넣어 주세요')},
- new(){S.form={t:'',date:today(),product:'',amount:'',n:'',total:'',clinic:''};go('form')},
- pick(d){S.form.t=d.k;draw()},
+ lv(d){S.cv=d.k;try{localStorage.setItem('nasida.view',d.k)}catch{}draw()},cday(d){S.cd=S.cd===d.k?'':d.k;draw();app.querySelector(`[data-a=cday][data-k="${d.k}"]`)?.focus({preventScroll:true})},
+ cmove(d){const f=day((S.cm||today().slice(0,7))+'-01');S.cm=+d.k?iso(new Date(f.getFullYear(),f.getMonth()+ +d.k,1)).slice(0,7):'';S.cd='';draw()},
+ new(d){S.form={t:'',date:d?.k||today(),product:'',amount:'',n:'',total:'',clinic:''};go('form')},
+ pick(d){if(S.form.t!==d.k&&(T[d.k].pick||T[d.k].multi||T[S.form.t]?.pick||T[S.form.t]?.multi))S.form.product='';S.form.t=d.k;draw()},fpk(d){pkSet(S.form,d.k);draw()},
  edit(d){const i=D.items.find(x=>x.id===d.k);S.form={product:'',amount:'',n:'',total:'',...i};go('form')},
  saveForm(){const f=S.form,t0=T[f.t];if(!okDate(f.date)||f.date>today()){toast('받은 날을 오늘이나 지난 날짜로 골라 주세요');return}
   const n=parseInt(f.n)||0,tot=parseInt(f.total)||0;if(n&&tot&&n>tot){toast('이번 회차가 총 회차보다 커요');return}if(!n&&tot){toast('이번이 몇 회차인지도 적어 주세요');return}
-  const o={t:f.t,date:f.date,product:cut(f.product,30),amount:t0.noAmt?'':cut(f.amount,8),clinic:cut(f.clinic,30)||'직접 입력',used:n&&f.used<=n?f.used:undefined,n:n||undefined,total:n?(tot||Math.max(3,n)):undefined};
+  const o={t:f.t,date:f.date,product:cut(f.product,40),amount:t0.noAmt?'':cut(f.amount,8),clinic:cut(f.clinic,30)||'직접 입력',used:n&&f.used<=n?f.used:undefined,n:n||undefined,total:n?(tot||Math.max(3,n)):undefined};
   if(f.id){const i=D.items.find(x=>x.id===f.id);if(i.date!==o.date){if(D.items.filter(x=>x.v===i.v).length>1)i.v=uid();delete i.next}Object.assign(i,o)}else D.items.push({id:uid(),v:uid(),src:'me',...o});
   save();toast('저장했어요');S.stack=[{s:'detail',k:f.t}];draw()},
  delItem(){const t=S.form.t,v=S.form.v;D.items=D.items.filter(x=>x.id!==S.form.id);if(!D.items.some(x=>x.v===v)&&!D.visits[v]?.bal)delete D.visits[v];save();toast('지웠어요');if(of(t).length){S.stack=[{s:'detail',k:t}];S.sheet=null;draw()}else home('home')},
