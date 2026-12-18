@@ -112,12 +112,13 @@ button.card{text-align:left;width:100%}
 .mg button{border:0;background:none;padding:0;min-height:46px;display:grid;place-items:center}.mg i,.lg i{font-style:normal;border-radius:50%;border:1px solid transparent}.mg i{width:36px;height:36px;display:grid;place-items:center;font-size:15px}
 .mg .t i{font-weight:700;text-decoration:underline;text-underline-offset:4px}.mg .x i,.lg .x{border-color:var(--sage)}.mg .g i,.lg .g{background:var(--sage);color:#fff}.mg button[aria-pressed=true]{background:var(--mist)}
 .lg{display:flex;gap:16px;align-items:center;min-height:32px}.lg span{display:flex;gap:6px;align-items:center}.lg i{width:12px;height:12px}.lg button{margin-left:auto;border:0;background:none;min-height:44px;margin-block:-6px;padding:0;text-decoration:underline;color:var(--deep)}
-.gt{position:relative;margin:0 -8px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100%/12)) 0 34px/100% 100% no-repeat}
-.ax{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));height:34px;border-bottom:1px solid var(--ink);align-items:center;text-align:center;font-size:14px;color:var(--sub);background:var(--bg)}.ax .t{font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-.now{position:absolute;top:34px;bottom:0;width:0;border-left:2px solid var(--ink);margin-left:-1px;z-index:1;pointer-events:none;background:none;border-color:#8F938D}
+.gs{margin:0 -8px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}.gs::-webkit-scrollbar{display:none}.gt{position:relative;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100%/var(--m))) 0 60px/100% 100% no-repeat}
+.ay{display:flex;height:26px}.ay span{border-left:1px solid var(--edge);min-width:0}.ay span:first-child{border:0}.ay b{position:sticky;left:0;padding:0 6px;font:500 14px/26px var(--serif);white-space:nowrap}
+.ax{display:grid;grid-template-columns:repeat(var(--m),minmax(0,1fr));height:34px;border-bottom:1px solid var(--ink);align-items:center;text-align:center;font-size:14px;color:var(--sub);background:var(--bg)}.ax .t{font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.now{position:absolute;top:60px;bottom:0;width:0;border-left:2px solid var(--ink);margin-left:-1px;z-index:1;pointer-events:none;background:none;border-color:#8F938D}
 .gt section{padding:12px 0 8px;border-bottom:1px solid var(--edge);--k:#647463;--f:#C3CCBE}.gt .c1{--k:#9A5F55;--f:#E6CDC6}.gt .c2{--k:#7D6A3F;--f:#DFD3B4}.gt .c3{--k:#6F746E;--f:#D5D7D2}.gt .cut{border-top:1px solid var(--ink);margin-top:14px}
-.gt h3{font:500 15px/1.4 var(--serif);color:var(--k);margin:0 0 2px;display:inline-block;background:var(--bg);padding-right:8px}.gt section>.s{padding:6px 0;margin:0;background:var(--bg)}
-.lane{position:relative;z-index:auto;display:block;width:100%;border:0;background:none;padding:6px 0 8px;text-align:left;color:var(--ink);min-height:50px}.lt{display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.5}.lt b{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--bg);padding-right:6px}.lt>span{flex:none;color:var(--sub);background:var(--bg);padding-left:6px;position:relative;z-index:2}.lt em{font-style:normal;color:var(--ink)}.lt .due{color:var(--rose);font-weight:500}
+.gt h3{font:500 15px/1.4 var(--serif);color:var(--k);margin:0 0 2px;display:inline-block;background:var(--bg);padding-right:8px;position:sticky;left:0;z-index:2}.gt section>.s{width:calc(100%*12/var(--m));position:sticky;left:0;padding:6px 0;margin:0;background:var(--bg)}
+.lane{position:relative;z-index:auto;display:block;width:100%;border:0;background:none;padding:6px 0 8px;text-align:left;color:var(--ink);min-height:50px}.lt{position:sticky;left:0;width:calc(100%*12/var(--m));z-index:2;display:flex;justify-content:space-between;gap:10px;font-size:14px;line-height:1.5}.lt b{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--bg);padding-right:6px}.lt>span{flex:none;color:var(--sub);background:var(--bg);padding-left:6px;position:relative;z-index:2}.lt em{font-style:normal;color:var(--ink)}.lt .due{color:var(--rose);font-weight:500}
 .tr{display:block;position:relative;height:16px;margin-top:3px}.tr i{position:absolute}.tr .br{top:3px;height:10px;background:var(--f)}.tr .ln0{top:7px;height:2px;background:var(--f)}.tr .gp{top:7px;border-top:2px dotted var(--k);opacity:.6}.tr .dt,.tr .nx{top:1px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--k);border:1.5px solid var(--bg);z-index:2}.tr .nx{background:var(--bg);border:2px solid var(--k)}
 .lg .kb{width:22px;height:8px;border-radius:0;background:#C3CCBE}.lg .kn{width:0;height:14px;border:0;border-left:2px solid var(--ink);border-radius:0;opacity:.55}.lg .kg{width:20px;height:0;border:0;border-top:2px dotted var(--sub);border-radius:0}
 .pc{margin:0 4px}.px{position:relative;height:28px;font-size:13px;color:var(--sub);border-bottom:1px solid var(--ink)}.px span{position:absolute;transform:translateX(-50%);white-space:nowrap}.px span:first-child{transform:none}.px .e{transform:translateX(-100%);color:var(--ink);font-weight:700}
@@ -235,7 +236,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1218-d9578';
+const VER='1218-61899';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -353,19 +354,25 @@ const YR=[['리프팅','리프팅'],['보톡스','보톡스'],['스킨부스터'
 const yrOf=i=>{const t=T[i.t],k=x=>YR.some(y=>y[0]===x)?x:'etc';if(t.g!=='패키지'||!t.base)return[k(t.g)];
  const L=[...t.base,...(t.pick||[]).filter(x=>pkOn(i,x))],g=[...new Set((L.length?L:t.pick||[]).map(x=>k(T[x].g)))],m=g.filter(x=>x!=='관리');return m.length?m:g};
 /* 막대 연표: 시술 하나에 한 줄. 점 = 받은 날, 막대 = 다음 시기까지, 점선 = 시기가 지난 동안, 세로선 = 오늘 */
-const bars12=()=>{const ty=today().slice(0,4),y=S.cy||ty,t0=today(),X=d=>d<y+'-01-01'?0:d>y+'-12-31'?100:(+d.slice(5,7)-1+(+d.slice(8)-1)/new Date(+y,+d.slice(5,7),0).getDate())/12*100,vis=(a,b)=>a<=y+'-12-31'&&b>=y+'-01-01';
- const lane=(t,g)=>{const L=of(t).filter(i=>yrOf(i).includes(g)).reverse();if(!L.length)return'';const last=L[L.length-1],at=nextOf(last),Y=L.filter(i=>i.date.startsWith(y)),D1=[...new Set(Y.map(i=>i.date))];let h='';
-  L.forEach((i,k)=>{const nx=L[k+1]?.date,a=nextOf(i);if(!a){if(nx&&vis(i.date,nx))h+=`<i class="ln0" style="left:${X(i.date)}%;width:${X(nx)-X(i.date)}%"></i>`;return}
-   const e=nx&&nx<a?nx:a;if(vis(i.date,e))h+=`<i class="br" style="left:${X(i.date)}%;width:${X(e)-X(i.date)}%"></i>`;const z=nx||t0;if(a<z&&vis(a,z))h+=`<i class="gp" style="left:${X(a)}%;width:${X(z)-X(a)}%"></i>`});
-  if(!h&&!Y.length)return'';
-  if(at&&at>=t0&&at.startsWith(y))h+=`<i class="nx" style="left:${X(at)}%"></i>`;h+=D1.map(d=>`<i class="dt" style="left:${X(d)}%"></i>`).join('');
-  const one=new Set(L.map(nm)).size===1,n=one?nm(last):T[t].name,w=at?at<=t0?'다시 볼 때예요':`${at.slice(0,4)===ty?'':+at.slice(0,4)===+ty+1?'내년 ':at.slice(0,4)+'년 '}${+at.slice(5,7)}월쯤 다시`:'',c=last.n?`${last.total}회 중 ${nth(last)}회`:D1.length?`${D1.length}번`:'';
-  return `<button class="lane" data-a="go" data-s="detail" data-k="${t}" aria-label="${esc(n)} ${D1.map(d=>`${+d.slice(5,7)}월 ${+d.slice(8)}일`).join(', ')} 받음 ${w}"><span class="lt"><b>${esc(n)}</b><span>${w?`<em class="${at<=t0?'due':''}">${w}</em>`:c}</span></span><span class="tr">${h}</span></button>`};
- const G=YR.map(([g,n],k)=>({g,n,k,h:[...new Set(D.items.filter(i=>yrOf(i).includes(g)).sort((a,b)=>a.date.localeCompare(b.date)).map(i=>i.t))].map(t=>lane(t,g)).join('')})).filter(x=>x.k<3||x.h),cut=G.find(x=>x.k>2)?.k;
- return `<div class="mh"><button class="ic" data-a="ymove" data-k="-1" aria-label="지난해">${IC.back}</button><b aria-live="polite">${y}년</b><button class="ic" data-a="ymove" data-k="1" aria-label="다음 해" style="transform:scaleX(-1)">${IC.back}</button></div>
- <div class="lg s" style="flex-wrap:wrap;gap:4px 14px"><span><i class="g"></i>받은 날</span><span><i class="kb"></i>다음 시기까지</span><span><i class="kg"></i>시기 지남</span>${y===ty?'<span><i class="kn"></i>오늘</span>':''}</div>
- <div class="gt">${y===ty?`<i class="now" style="left:${X(t0)}%"></i>`:''}<div class="ax">${Array.from({length:12},(_,k)=>`<span class="${y===ty&&k+1===+t0.slice(5,7)?'t':''}">${k+1}</span>`).join('')}</div>${G.map(x=>`<section class="c${Math.min(x.k,3)} ${x.k===cut?'cut':''}"><h3>${x.n}</h3>${x.h||`<p class="s">${y}년 기록이 없어요</p>`}</section>`).join('')}</div>
- ${y!==ty?'<button class="b" data-a="ymove" data-k="0">올해로</button>':'<p class="s">시술을 누르면 자세히 볼 수 있어요. 다음 시기는 보통 간격으로 계산한 거예요.</p>'}`};
+const mNum=d=>+d.slice(0,4)*12+ +d.slice(5,7)-1,mStr=n=>`${Math.floor(n/12)}-${pad(n%12+1)}`;
+/* 좌우로 미는 연표: 화면 하나에 12달, 첫 기록(또는 9달 전)부터 1년 뒤까지 이어짐 */
+const gRange=()=>{const t=mNum(today()),A=D.items.map(i=>mNum(i.date)),N=latest().filter(x=>x.at).map(x=>mNum(x.at));return{a:Math.max(t-240,Math.min(t-9,...A)),b:Math.min(t+60,Math.max(t+12,...N.map(x=>x+1))),t}};
+const bars12=()=>{const t0=today(),ty=+t0.slice(0,4),{a:ma,b:mb,t:mt}=gRange(),M=mb-ma+1,X=d=>Math.max(0,Math.min(100,(mNum(d)-ma+(+d.slice(8)-1)/new Date(+d.slice(0,4),+d.slice(5,7),0).getDate())/M*100)),bar=(c,p,q)=>`<i class="${c}" style="left:${X(p)}%;width:${X(q)-X(p)}%"></i>`;
+ const lane=(t,g)=>{const L=of(t).filter(i=>yrOf(i).includes(g)).reverse(),last=L[L.length-1],at=nextOf(last),D1=[...new Set(L.map(i=>i.date))];let h='';
+  L.forEach((i,k)=>{const nx=L[k+1]?.date,a=nextOf(i);if(!a){if(nx)h+=bar('ln0',i.date,nx);return}const e=nx&&nx<a?nx:a,z=nx||t0;h+=bar('br',i.date,e);if(a<z)h+=bar('gp',a,z)});
+  if(at&&at>=t0)h+=`<i class="nx" style="left:${X(at)}%"></i>`;h+=D1.map(d=>`<i class="dt" style="left:${X(d)}%"></i>`).join('');
+  const n=new Set(L.map(nm)).size===1?nm(last):T[t].name,y=at?+at.slice(0,4):0,w=at?at<=t0?'다시 볼 때예요':`${y===ty?'':y===ty+1?'내년 ':y+'년 '}${+at.slice(5,7)}월쯤 다시`:'',c=last.n?`${last.total}회 중 ${nth(last)}회`:`${D1.length}번`;
+  return `<button class="lane" data-a="go" data-s="detail" data-k="${t}" aria-label="${esc(n)} ${D1.map(d=>`${d.slice(0,4)}년 ${+d.slice(5,7)}월 ${+d.slice(8)}일`).join(', ')} 받음 ${w}"><span class="lt"><b>${esc(n)}</b><span>${w?`<em class="${at<=t0?'due':''}">${w}</em>`:c}</span></span><span class="tr">${h}</span></button>`};
+ const G=YR.map(([g,n],k)=>({n,k,h:[...new Set(D.items.filter(i=>yrOf(i).includes(g)).sort((a,b)=>b.date.localeCompare(a.date)).map(i=>i.t))].map(t=>lane(t,g)).join('')})).filter(x=>x.k<3||x.h),cut=G.find(x=>x.k>2)?.k,Y=[];
+ for(let n=ma;n<=mb;){const e=Math.min(mb+1,(Math.floor(n/12)+1)*12);Y.push([Math.floor(n/12),e-n]);n=e}
+ return `<div class="mh"><button class="ic" data-a="gmove" data-k="-6" aria-label="여섯 달 전">${IC.back}</button><b id="g-r" style="font-size:17px"></b><button class="ic" data-a="gmove" data-k="6" aria-label="여섯 달 뒤" style="transform:scaleX(-1)">${IC.back}</button></div>
+ <div class="lg s" style="flex-wrap:wrap;gap:4px 14px"><span><i class="g"></i>받은 날</span><span><i class="kb"></i>다음 시기까지</span><span><i class="kg"></i>시기 지남</span><span><i class="kn"></i>오늘</span></div>
+ <div class="gs" tabindex="0" role="region" aria-label="시술 연표, 좌우로 움직일 수 있어요"><div class="gt" style="--m:${M};width:calc(100%*${M}/12)"><i class="now" style="left:${X(t0)}%"></i>
+ <div class="ay">${Y.map(([y,n])=>`<span style="width:calc(100%*${n}/${M})"><b>${n>1?y+'년':''}</b></span>`).join('')}</div><div class="ax">${Array.from({length:M},(_,k)=>`<span class="${ma+k===mt?'t':''}">${(ma+k)%12+1}</span>`).join('')}</div>${G.map(x=>`<section class="c${Math.min(x.k,3)} ${x.k===cut?'cut':''}"><h3>${x.n}</h3>${x.h||'<p class="s">아직 기록이 없어요</p>'}</section>`).join('')}</div></div>
+ <div class="row" style="align-items:center"><p class="s" style="margin:0">좌우로 밀어 보세요. 다음 시기는 보통 간격으로 계산한 거예요.</p><button class="b" style="width:auto;flex:none;min-height:44px;font-size:14px" data-a="gmove" data-k="0">오늘로</button></div>`};
+/* 위치: 처음에는 오늘이 오른쪽에서 네 번째 달쯤. 다시 그려도 보던 자리를 지킴 */
+const gAt=()=>{const e=app.querySelector('.gs');if(!e)return;const{a,t}=gRange(),w=e.clientWidth/12;if(S.gm===undefined)S.gm=t-8;e.scrollLeft=(S.gm-a)*w;gLab(e)};
+const gLab=e=>{const{a}=gRange(),n=a+Math.round(e.scrollLeft/(e.clientWidth/12));S.gm=a+e.scrollLeft/(e.clientWidth/12);const f=x=>mStr(x).replace('-','.');$('#g-r').textContent=`${f(n)} ~ ${f(n+11)}`};
 /* 나에게 맞는 시술: 점수표는 홈페이지와 같은 것. 직접 고치지 말고 finder/index.html을 고친 뒤 sync.py 실행 */
 /*FD-START*/
 const FD=(()=>{/* 시술: 이름, 설명, 회복 d(0 당일 · 1 2~3일 · 2 일주일 안팎), 통증 p(0~3), 방식 w(1 한 번 · 2 나눠서), 계열 c(최근 시술과 겹침 확인), 횟수·간격, 홈페이지 글, 영상 */
@@ -615,7 +622,7 @@ const app=$('#app');
 let last='';
 const draw=()=>{const top=S.stack.at(-1),id=top?top.s+(top.k||''):S.tab,y=app.querySelector('.bd')?.scrollTop||0;
  app.innerHTML=(top?V[top.s](top):V[S.tab]())+(S.sheet?`<div class="sheet" data-a="closeBg"><div role="dialog" aria-modal="true">${SH[S.sheet.k](S.sheet)}<button class="b" data-a="close">닫기</button></div></div>`:'');
- if(id===last)app.querySelector('.bd').scrollTop=y;last=id;if(REAL)camera(top?.s==='scan'&&!S.sheet);if(S.sheet)app.querySelector('.sheet button,.sheet input,.sheet textarea,.sheet a')?.focus({preventScroll:true})};
+ if(id===last)app.querySelector('.bd').scrollTop=y;last=id;gAt();if(REAL)camera(top?.s==='scan'&&!S.sheet);if(S.sheet)app.querySelector('.sheet button,.sheet input,.sheet textarea,.sheet a')?.focus({preventScroll:true})};
 const go=(s,k)=>{S.stack.push({s,k});S.sheet=null;draw()};
 const home=t=>{S.tab=t;S.stack=[];S.sheet=null;draw()};
 const seen=r=>{const had=D.visits[r.r],live=D.items.some(i=>i.v===r.r),same=had&&(!had.code||had.code===encode(r));
@@ -642,8 +649,8 @@ const A={
   D.visits[r.r]={w:1,code:encode(r),date:r.date,ts:[...new Set(r.items.map(i=>i.t))],memo:cut(S.memo,80),cut:r.cut,bal:r.bal,buy:r.buy};save();S.paste='';S.stack=[{s:'done'}];draw()},
  os(d){S.os=d.k;draw()},care(d){S.care[d.t]=d.k;draw()},
  copyRec(){copy(BASE+encode(S.in),'복사했어요. 홈 화면의 나시다에서 붙여 넣어 주세요')},
- lv(d){S.cv=d.k;try{localStorage.setItem('nasida.view',d.k)}catch{}draw()},cday(d){S.cd=S.cd===d.k?'':d.k;draw();app.querySelector(`[data-a=cday][data-k="${d.k}"]`)?.focus({preventScroll:true})},
- ymove(d){S.cy=+d.k?String(+(S.cy||today().slice(0,4))+ +d.k):'';S.ym='';draw()},
+ lv(d){delete S.gm;S.cv=d.k;try{localStorage.setItem('nasida.view',d.k)}catch{}draw()},cday(d){S.cd=S.cd===d.k?'':d.k;draw();app.querySelector(`[data-a=cday][data-k="${d.k}"]`)?.focus({preventScroll:true})},
+ gmove(d){const e=app.querySelector('.gs'),{a,t}=gRange(),w=e.clientWidth/12;e.scrollTo({left:((+d.k?Math.round(S.gm)+ +d.k:t-8)-a)*w,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
  cmove(d){const f=day((S.cm||today().slice(0,7))+'-01');S.cm=+d.k?iso(new Date(f.getFullYear(),f.getMonth()+ +d.k,1)).slice(0,7):'';S.cd='';draw()},
  new(d){S.form={t:'',date:d?.k||today(),product:'',amount:'',n:'',total:'',clinic:'',iv:''};S.pq='';go('pickT')},pcat(d){S.pg=d.k;$('#plist').innerHTML=pList();app.querySelector(`[data-a=pcat][data-k="${d.k}"]`)?.focus({preventScroll:true})},
  pick(d){const f=S.form;if(d.k==='+'){f.t='';f.cn=cName(S.pq);f.iv=''}else{if(f.t!==d.k){f.product='';f.amount=''}f.t=d.k;delete f.cn;f.iv=of(d.k)[0]?.iv||''}go('form')},fpk(d){pkSet(S.form,d.k);draw()},
@@ -666,6 +673,8 @@ const A={
 };
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='closeBg'){if(e.target===b)A.close();return}A[b.dataset.a]?.(b.dataset)});
 app.addEventListener('input',e=>{const d=e.target.dataset;if(d.p)S.pf.date=e.target.value;if(d.f)S.form[d.f]=e.target.value;if(d.m)S[d.m]=e.target.value;if(d.m==='pq')$('#plist').innerHTML=pList()});
+app.addEventListener('scroll',e=>{if(e.target.classList?.contains('gs'))gLab(e.target)},true);
+addEventListener('resize',gAt);
 app.addEventListener('change',e=>{if(e.target.dataset.f==='iv')draw()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)A.close()});
 
