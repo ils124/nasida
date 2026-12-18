@@ -106,6 +106,7 @@ button.card{text-align:left;width:100%}
 .tabs{border-bottom:1px solid var(--line);gap:0}.tabs button{border:0;background:none;min-height:44px;font-size:14px;color:var(--sub);margin-bottom:-1px;border-bottom:1px solid transparent}.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--ink);font-weight:500}
 .stk{display:flex;flex-direction:column;gap:10px}.fo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fo button{min-height:56px;text-align:left;border:1px solid var(--edge);background:none;border-radius:2px;padding:8px 12px;font-size:15px;line-height:1.4}.fo small{display:block;font-size:13px;color:var(--sub)}.fo button[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}.fo button[aria-pressed=true] small{color:#fff}
 .fw{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}.fw li{position:relative;padding-left:20px}.fw li::before{content:'✓';position:absolute;left:0;color:var(--sage)}
+.pl{border-top:1px solid var(--line)}.pl button{display:block;width:100%;min-height:58px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 2px;font-size:16px;font-weight:500;line-height:1.4}.pl small{display:block;font-size:13px;font-weight:400;color:var(--sub)}
 .mh{display:flex;align-items:center;justify-content:space-between;margin:0 -10px}.mh b{font:500 19px/1.4 var(--serif)}
 .mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.mg>span{font-size:13px;color:var(--sub);padding-bottom:6px}
 .mg button{border:0;background:none;padding:0;min-height:46px;display:grid;place-items:center}.mg i,.lg i{font-style:normal;border-radius:50%;border:1px solid transparent}.mg i{width:36px;height:36px;display:grid;place-items:center;font-size:15px}
@@ -203,10 +204,23 @@ const T={
  mx:{g:'패키지',name:'내맘대로 무통스킨부스터',al:/내맘대로?(무통)?스킨부스터|무통스킨부스터/,base:[],pick:['ex','rj','rh','js'],tot:5,next:fixed(null)},
  qm:{g:'패키지',name:'여드름 스케일링 패키지',base:['sk'],multi:['aq','gn','ld','sf','ij'],tot:5,next:fixed(null)}
 };
-const groups=on=>[...new Set(Object.values(T).map(x=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+Object.entries(T).filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
+/* 우리 병원에서 안 하는 시술: 손님이 직접 기록할 때만 나옴(직원 화면·QR에는 안 나옴). 주기는 조사한 보통 값, 손님이 바꿀 수 있음
+   [id, 묶음, 이름, 단위, 회차 중 주기, 끝난 뒤 주기, 검색어]  숫자=개월, 'w2'=2주, 0=안 정함 */
+for(const[k,g,name,unit,a,b,kw]of[
+ ['xth','리프팅','써마지','샷',12,12,'써마지flx 아이써마지 thermage'],['xup','리프팅','울쎄라피 프라임','샷',8,8,'울쎄라프라임 ultherapy'],['xsw','리프팅','소프웨이브','펄스',12,12,'sofwave'],
+ ['xde','리프팅','덴서티','샷',12,12,'density'],['xol','리프팅','올리지오','샷',6,6,'올리지오x oligio'],['xte','리프팅','텐써마','샷',6,6,'10thera'],['xxe','리프팅','세르프','샷',6,6,'xerf 쎄르프'],['xtc','리프팅','텐쎄라','샷',6,6,'10cera'],
+ ['xin','리프팅','인모드','',1,3,'인모드fx 포르마 inmode'],['xon','리프팅','온다 리프팅','kJ',1,3,'onda'],['xtu','리프팅','튠페이스 · 튠라이너','',1,3,'tuneface'],['xem','리프팅','엠페이스','','w2',6,'emface'],
+ ['xli','리프팅','리니어지 · 더블로','샷',1,3,'리니어펌 doublo 하이푸'],['xsl','리프팅','실리프팅','줄',12,12,'코그실 잼버실 모노실'],
+ ['xtr','보톡스','승모근 보톡스','',6,6,'어깨'],['xca','보톡스','종아리 보톡스','',6,6,'다리'],['xlp','보톡스','입꼬리 · 입술 보톡스','',3,3,'립보톡스'],
+ ['xsc','스킨부스터','스컬트라','cc',1,0,'sculptra'],['xel','스킨부스터','엘란쎄','cc',12,12,'ellanse'],['xod','스킨부스터','올리디아','cc',1,0,'olidia'],['xpr','스킨부스터','프로파일로','cc',1,6,'profhilo'],['xsv','스킨부스터','스킨바이브','cc',6,6,'skinvive 볼라이트'],
+ ['xwa','스킨부스터','물광주사','cc',1,1,'수분주사 물광'],['xch','스킨부스터','샤넬주사','cc',1,1,'필로르가 nctf'],['xyn','스킨부스터','연어주사 (PN·PDRN)','cc',1,0,'피디알엔 리쥬란아이'],['xec','스킨부스터','셀르디엠 · ECM 부스터','cc',1,0,'ecm 리투오'],
+ ['xpo','레이저·여드름','포텐자','',0,0,'potenza 시크릿 니들rf 버츄'],['xpi','레이저·여드름','피코토닝 · 피코슈어','',0,0,'피코레이저 pico'],['xex','레이저·여드름','엑셀V · 브이빔','',0,0,'혈관레이저 홍조 엑셀브이 시너지'],['xfr','레이저·여드름','프락셀 · 피코프락셀','',0,0,'fraxel'],['xip','레이저·여드름','IPL · BBL','',0,0,'아이피엘'],['xrb','레이저·여드름','루비 · 색소 레이저','',0,0,'루비레이저 잡티'],['xpd','레이저·여드름','PDT','',0,0,'광역동'],['xco','레이저·여드름','CO2 · 어븀 레이저','',0,0,'흉터 점'],
+ ['xhy','관리','하이드라페이셜','',1,1,'hydrafacial 물방울'],['xsk','관리','피부관리','',0,0,'관리 마사지'],['xwh','주사·기타','윤곽주사 · 지방분해주사','cc','w2',0,'지방분해 카복시'],['xcs','주사·기타','쿨스컬프팅','',0,0,'냉동지방'],['xhp','주사·기타','두피 · 탈모 주사','',1,1,'모발 메조'],['xse','주사·기타','반영구 (눈썹 · 아이라인)','',12,12,'눈썹문신 타투']
+])T[k]={g,name,unit,ext:1,kw,next:(n,t)=>(a===b||!n||n<(t||3)?a:b)||null};
+const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1218-893a3';
+const VER='1218-da978';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -251,9 +265,13 @@ const sample=()=>{if(REAL)return{items:[],visits:{}};const t=today(),m=(v,o)=>({
  m('a',{t:'ti',date:shift(t,-30),n:1,total:3}),
  m('b',{t:'wb',date:shift(t,-107),product:'이마, 미간'}),
  m('c',{t:'vn',date:shift(t,-191),amount:'600',src:'me',clinic:'직접 입력'})],visits:passSample()}};
-const good=d=>d&&Array.isArray(d.items)&&d.visits&&typeof d.visits==='object'&&d.items.every(i=>i&&Object.hasOwn(T,i.t)&&okDate(String(i.date))&&(!i.next||okDate(String(i.next))));
+const IV=['0','w1','w2','w3','m1','m2','m3','m4','m5','m6','m8','m9','m12','m18','m24'],ivOk=v=>IV.includes(v);
+/* 손님이 이름을 직접 적은 시술: D.custom에 이름만 두고 T에 올려 다른 시술과 똑같이 씀 */
+const cName=v=>cut(String(v??'').replace(/[<>&"'`]/g,''),24);
+const reg=d=>{if(d?.custom&&typeof d.custom==='object')for(const[k,n]of Object.entries(d.custom)){if(!/^u\w{5,12}$/.test(k)||!cName(n)){delete d.custom[k];continue}d.custom[k]=cName(n);T[k]={g:'내가 적은 시술',name:d.custom[k],unit:'',ext:1,cu:1,next:fixed(null)}}return true};
+const good=d=>d&&reg(d)&&Array.isArray(d.items)&&d.visits&&typeof d.visits==='object'&&d.items.every(i=>i&&Object.hasOwn(T,i.t)&&okDate(String(i.date))&&(!i.next||okDate(String(i.next))));
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch{}
-const fix=d=>{for(const i of d.items){if(!/^\w{1,20}$/.test(i.id))i.id=uid();for(const f of['n','total','used'])if(i[f]!=null)i[f]=Math.min(99,Math.max(0,+i[f]|0))||undefined;if(i.n&&!i.total)i.total=i.n}
+const fix=d=>{for(const i of d.items){if(!/^\w{1,20}$/.test(i.id))i.id=uid();for(const f of['n','total','used'])if(i[f]!=null)i[f]=Math.min(99,Math.max(0,+i[f]|0))||undefined;if(i.n&&!i.total)i.total=i.n;if(i.iv&&!ivOk(i.iv))delete i.iv}
  for(const k of['a','b'])if(d.visits[k]&&!d.visits[k].w)delete d.visits[k];
  for(const[k,v]of Object.entries(d.visits)){if(!v||typeof v!=='object'){delete d.visits[k];continue}const x=d.items.filter(i=>i.v===k);for(const f of['cut','bal','buy'])v[f]=v.w||!v[f]?num(v[f]):num(Math.round(Number(v[f])*1e4)||0);v.w=1;v.ts=(Array.isArray(v.ts)?v.ts:x.map(i=>i.t)).filter(t=>Object.hasOwn(T,t));if(!okDate(String(v.date)))v.date=x[0]?.date}
  const p=passSample();for(const k of['b','a'])if(!d.visits[k]&&d.items.some(i=>i.v===k))d.visits={[k]:p[k],...d.visits};return d};
@@ -272,14 +290,19 @@ const decode=txt=>{try{
  const c=String(txt).trim().match(/(?:#|^)4([A-Za-z0-9_-]{12,1500})(?:\s|$)/)?.[1];let x=b64.dec(c);for(const[w,k]of DIC)x=x.replaceAll(k,w);
  const a=x.split('|'),date=shift('1970-01-01',parseInt(a[1],36));if(!okDate(date)||date<'2020-01-01'||date>'2100-01-01'||!a[2])return null;
  const L=a[2].split(';');if(L.length>20)return null;
- const items=L.map(y=>{const z=y.split(',');if(!Object.hasOwn(T,z[0]))throw 0;const n=+z[3]|0,u=+z[5]|0;return{t:z[0],product:cut(z[1],40),amount:cut(z[2],8),...(n>0?{n,total:Math.max(n,+z[4]|0),...(u>1&&u<=n?{used:u}:{})}:{})}});
+ const items=L.map(y=>{const z=y.split(',');if(!Object.hasOwn(T,z[0])||T[z[0]].ext)throw 0;const n=+z[3]|0,u=+z[5]|0;return{t:z[0],product:cut(z[1],40),amount:cut(z[2],8),...(n>0?{n,total:Math.max(n,+z[4]|0),...(u>1&&u<=n?{used:u}:{})}:{})}});
  return{r:cut(a[0],12),date,items,cut:num(a[3]),bal:num(a[4]),buy:num(a[5])}}catch{return null}};
 
 /* ── 다음 시기 ── */
 /* 레이저(실펌X 포함)와 레이저가 든 패키지: 사람·회차마다 달라서 다음 시기를 말하지 않음 (12/18 원장님) */
 const isL=t=>T[t].g==='레이저·여드름'||[...(T[t].base||[]),...(T[t].pick||[]),...(T[t].multi||[])].some(x=>T[x].g==='레이저·여드름');
 const LT='다음 시기는 병원에서 안내해 드려요';
-const nextOf=i=>{if(i.next)return i.next;const m=T[i.t].next(i.n,i.total);return m?addM(i.date,m):null};
+/* 주기: 숫자·'m6'=개월, 'w2'=주, '0'=안 정함. i.iv는 손님이 고른 주기(없으면 기본) */
+const ivName=v=>v===null||v===undefined||v===''||v==='0'?'':v[0]==='w'?v.slice(1)+'주':(m=>({12:'1년',18:'1년 반',24:'2년'})[m]||m+'개월')(+String(v).replace('m',''));
+const ivOf=i=>i.iv?i.iv==='0'?null:i.iv:T[i.t].next(i.n,i.total);
+const ivAdd=(d,v)=>typeof v==='number'?addM(d,v):v[0]==='w'?shift(d,7*+v.slice(1)):addM(d,+v.slice(1));
+const ivHint=t=>{const a=ivName(T[t].next(1,3)),b=ivName(T[t].next(3,3));return a&&a===b?`보통 ${a}마다`:a&&b?`회차 중 ${a}, 끝나면 ${b}`:a?`회차 중 ${a} 간격`:isL(t)?'회차와 피부에 따라 달라요':'주기는 직접 골라 주세요'};
+const nextOf=i=>{if(i.next)return i.next;const v=ivOf(i);return v?ivAdd(i.date,v):null};
 const of=t=>D.items.filter(i=>i.t===t).sort((a,b)=>b.date.localeCompare(a.date));
 /* 금액권: QR이 알려 준 숫자를 쌓기만 하고 앱이 잔액을 계산해 바꾸지 않음 */
 const passes=()=>Object.values(D.visits).filter(v=>v.date&&v.bal!==''&&v.bal!=null).map((v,k)=>({...v,k})).sort((a,b)=>b.date.localeCompare(a.date)||b.k-a.k);
@@ -389,7 +412,7 @@ return{T,C,REC,DT,pick}})();
 /*FD-END*/
 const FSAFE={preg:'임신 · 수유 중이에요',kel:'켈로이드 체질이에요',inf:'시술 부위에 상처나 염증이 있어요',med:'피 묽게 하는 약 · 먹는 여드름약을 먹고 있어요',dev:'심장박동기 등 몸에 넣은 기기가 있어요',ill:'치료 중인 질환이 있어요'};
 /* 최근 3개월 기록 → 점수표의 시술 계열 */
-const FC={ul:'hifu',eu:'hifu',sh:'hifu',es:'hifu',vn:'rf',ev:'rf',ti:'ti',sb:'bt',wb:'bt',mb:'bt',hy:'bt',rh:'bo',rj:'bo',jv:'bo',js:'bo',rt:'bo',go:'bo',be:'bo',ra:'bo',ql:'bo',fl:'fi',sf:'sx',qa:'sx',qb:'sx',qc:'sx',qd:'sx',mx:'sx'};
+const FC={ul:'hifu',eu:'hifu',sh:'hifu',es:'hifu',vn:'rf',ev:'rf',ti:'ti',sb:'bt',wb:'bt',mb:'bt',hy:'bt',rh:'bo',rj:'bo',jv:'bo',js:'bo',rt:'bo',go:'bo',be:'bo',ra:'bo',xth:'rf',xde:'rf',xol:'rf',xte:'rf',xxe:'rf',xup:'hifu',xsw:'hifu',xtc:'hifu',xli:'hifu',xtr:'bt',xca:'bt',xlp:'bt',xsc:'bo',xel:'bo',xod:'bo',xpr:'bo',xsv:'bo',xwa:'bo',xch:'bo',xyn:'bo',xec:'bo',ql:'bo',fl:'fi',sf:'sx',qa:'sx',qb:'sx',qc:'sx',qd:'sx',mx:'sx'};
 const fRec=()=>[...new Set(D.items.filter(i=>diff(i.date)>=-92).flatMap(i=>[FC[i.t],/실펌X/.test(i.product||'')?'sx':'',i.t==='mx'?'bo':'']).filter(Boolean))];
 const fNew=()=>({step:0,c:[],d:null,p:null,w:null,k:null,x:null});
 const fb=(q,v,l,s,on)=>`<button data-a="fq" data-q="${q}" data-k="${v}" aria-pressed="${!!on}">${l}${s?`<small>${s}</small>`:''}</button>`;
@@ -404,7 +427,22 @@ const fMine=f=>f.c.map(([c,s])=>`${FD.C[c][0]}: ${FD.C[c][2][s][0]}`);
 const fWhy=(f,x)=>{const t=FD.T[x.k],L=[];f.c.forEach(([c,s],i)=>{if(x.hit[i])L.push(`「${FD.C[c][2][s][0]}」 고민에 쓰는 시술이에요`)});L.push(t[2]<=f.d?'회복 기간이 고르신 범위 안이에요':'원하신 회복 기간보다 조금 더 걸릴 수 있어요');if(f.p===1&&t[3]<=1)L.push('통증 부담이 적은 편이에요');if(f.w&&f.w===t[4])L.push(f.w===1?'한 번에 받는 방식이에요':'나눠서 꾸준히 받는 방식이에요');if(x.why==='pair')L.push('먼저 볼 시술과 함께 진행하기도 하는 조합이에요');return L};
 const fCard=(f,x,l,m)=>{const t=FD.T[x.k];return `<div class="${m?'next':'card'}"><span class="s">${l}</span>${m?`<strong>${t[0]}</strong>`:`<b class="big">${t[0]}</b>`}<span>${t[1]}</span><ul class="fw">${fWhy(f,x).map(y=>`<li>${y}</li>`).join('')}</ul><div class="row"><span class="s">횟수 · 간격</span><span>${t[6]}</span></div><div class="row"><span class="s">회복 기간</span><span>${FD.DT[t[2]]}</span></div>${t[8]?`<a class="b" href="https://www.youtube.com/watch?v=${t[8]}" target="_blank" rel="noopener">원장님 영상</a>`:''}</div>`};
 const fTxt=(f,R,r)=>`안녕하세요. 나시다에서 「나에게 맞는 시술」을 해 봤어요.\n고민: ${fMine(f).join(' / ')}\n회복: ${['바로 일상','2~3일','일주일'][f.d]} · 통증: ${f.p?'많이 걱정돼요':'참을 만해요'} · 방식: ${['상관없음','한 번에','나눠서'][f.w]}${r.length?`\n최근 받은 시술: ${r.map(x=>FD.REC[x]).join(', ')}`:''}${f.x.length?`\n미리 알려 드려요: ${f.x.map(x=>FSAFE[x]).join(', ')}`:R?.main?`\n결과: ${[R.main,...R.more].map(x=>FD.T[x.k][0]).join(', ')}`:''}\n상담 받고 싶어요.`;
+const CAT=[['리프팅','리프팅'],['보톡스','보톡스'],['스킨부스터','부스터·필러'],['레이저·여드름','레이저'],['관리','관리'],['주사·기타','기타']];
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',cho=x=>[...x].map(c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?CHO[n/588|0]:c}).join('');
+const nz=x=>String(x||'').toLowerCase().replace(/[\s·()]/g,'');
+const HIDE=['cm','mn','ls'];   // 우리 병원 안에서만 쓰는 이름
+const pickL=()=>Object.entries(T).filter(([k,x])=>x.g!=='패키지'&&!HIDE.includes(k));
+const pRow=([k,x])=>`<button data-a="pick" data-k="${k}"><span>${x.name}<small>${ivHint(k)}</small></span></button>`;
+const pList=()=>{const q=nz(S.pq),all=pickL();
+ if(q){const c=/^[ㄱ-ㅎ]+$/.test(q),L=all.filter(([,x])=>c?cho(nz(x.name)).includes(q):nz(x.name+(x.kw||'')).includes(q)).sort(([,a],[,b])=>nz(b.name).startsWith(q)-nz(a.name).startsWith(q));
+  return (L.length?`<div class="pl">${L.map(pRow).join('')}</div>`:`<p class="s">목록에 없는 시술이에요. 아래에서 직접 적을 수 있어요.</p>`)+(c?'':`<button class="b m" data-a="pick" data-k="+">「${esc(cName(S.pq))}」 직접 추가하기</button>`)}
+ const mine=[...new Set([...D.items].sort((a,b)=>b.date.localeCompare(a.date)).map(i=>i.t))].filter(k=>T[k].g!=='패키지'&&!HIDE.includes(k)),cu=all.filter(([k,x])=>x.cu&&!mine.includes(k)),g=S.pg||'리프팅';
+ return `${mine.length||cu.length?`<div class="lb">받아 본 시술</div><div class="pl">${[...mine.slice(0,5).map(k=>[k,T[k]]),...cu].map(pRow).join('')}</div>`:''}
+ <div class="lb">종류별로 찾기</div><div class="chips">${CAT.map(([k,n])=>`<button data-a="pcat" data-k="${k}" aria-pressed="${g===k}">${n}</button>`).join('')}</div>
+ <div class="pl">${all.filter(([,x])=>x.g===g).sort(([,a],[,b])=>a.name.localeCompare(b.name,'ko')).map(pRow).join('')}</div>
+ <button class="b m" data-a="pick" data-k="+">목록에 없어요 · 직접 적기</button>`};
 const V={
+pickT(){return head('어떤 시술을 받았나요?')+`<div class="bd"><input id="pq" data-m="pq" type="search" autocomplete="off" aria-label="시술 이름으로 찾기" placeholder="시술 이름으로 찾기 (예: 써마지, ㅆㅁㅈ)" value="${esc(S.pq||'')}" style="border:1px solid var(--edge);padding:0 14px;min-height:50px;flex:none"><div class="stk" id="plist">${pList()}</div><p class="s">적힌 주기는 많이 쓰는 기간이에요. 다음 화면에서 바꿀 수 있고, 병원에서 들은 날짜가 있으면 그게 먼저예요.</p></div>`},
 find(){const f=S.fd||=fNew(),H=`<div class="hd"><button class="ic" data-a="fback" aria-label="뒤로">${IC.back}</button><h2>나에게 맞는 시술</h2></div>`;
  if(f.step<5){const[h,s,b,ok]=FS[f.step](f);return H+`<div class="bd"><div class="stk"><span class="s">${f.step+1} / 5</span><b class="big" style="font-size:23px">${h}</b>${s?`<span class="s" id="f-s">${s}</span>`:''}</div>${b}</div><div class="ft"><button class="b p" data-a="fgo" ${ok?'':'disabled'}>${f.step===4?'결과 보기':'다음'}</button></div>`}
  const r=fRec(),stop=f.x.length,R=stop?null:FD.pick({c:f.c,d:f.d,p:f.p,w:f.w,k:f.k,r}),all=R?.main?[R.main,...R.more]:[],miss=R?.main?f.c.filter((_,i)=>!all.some(x=>x.hit[i])).map(([c,s])=>FD.C[c][2][s][0]):[];S.fdt=fTxt(f,R,r);
@@ -439,8 +477,8 @@ set(){return `<div class="hd"><h2 class="t">설정</h2></div><div class="bd">
  <div class="lb s">내 기록 지키기</div><div class="li"><button data-a="backup">백업 내보내기</button><button data-a="sheet" data-k="restore">백업 불러오기</button><button data-a="go" data-s="install">홈 화면에 추가하는 방법</button></div><p class="s">기록은 이 휴대폰에만 저장돼요. 휴대폰을 바꾸기 전에 백업해 주세요.</p>
  <div class="lb s">마이미의원 · 닥터마이미</div><div class="two"><a class="b" href="${LINK.yt}" target="_blank" rel="noopener">유튜브</a><a class="b" href="${LINK.ig}" target="_blank" rel="noopener">인스타그램</a><a class="b" href="${LINK.kakao}" target="_blank" rel="noopener">카톡 문의</a><a class="b m" href="${LINK.book}" target="_blank" rel="noopener">예약하기</a></div><p class="s">시술 뒤 붓기·멍이 걱정되면 카톡으로 물어봐 주세요.</p>
  <div class="lb s">개인정보</div><div class="li"><button data-a="go" data-s="privacy">내 기록은 어디에 저장되나요?</button><button data-a="sheet" data-k="${REAL?'wipe':'reset'}">${REAL?'내 기록 모두 지우기':'예시 기록으로 처음부터'}</button></div>${REAL?`<div class="li"><button data-a="fresh">새 버전 확인</button></div><p class="s">지금 버전 ${VER}</p>`:'<p class="s">처음 들어 있는 기록은 모두 예시예요.</p>'}</div>${nav()}`},
-detail({k}){const L=of(k),t=T[k],i=L[0];if(!i)return head(t.name)+'<div class="bd"><div class="card">기록이 없어요.</div></div>';const at=nextOf(i),m=t.next(i.n,i.total);
- return head(t.name)+`<div class="bd"><div class="next"><span>${i.next?'내가 바꾼 날짜':m?`다음 시기 (지난 시술에서 ${m}개월)`:'다음 시기'}</span><strong>${at?about(at):isL(k)?'병원에서 안내해 드려요':'아직 안 정했어요'}</strong>${at?'':isL(k)?'<span>피부 상태와 회차에 따라 시기가 달라요. 들은 날짜가 있으면 적어 두세요.</span>':'<span>병원에서 들은 날짜를 적어 주세요.</span>'}<button class="b" data-a="sheet" data-k="next" data-t="${k}">${at?'날짜 바꾸기':'날짜 적기'}</button></div>
+detail({k}){const L=of(k),t=T[k],i=L[0];if(!i)return head(t.name)+'<div class="bd"><div class="card">기록이 없어요.</div></div>';const at=nextOf(i),m=ivName(ivOf(i));
+ return head(t.name)+`<div class="bd"><div class="next"><span>${i.next?'내가 바꾼 날짜':m?`다음 시기 (지난 시술에서 ${m})`:'다음 시기'}</span><strong>${at?about(at):isL(k)?'병원에서 안내해 드려요':'아직 안 정했어요'}</strong>${at?'':isL(k)?'<span>피부 상태와 회차에 따라 시기가 달라요. 들은 날짜가 있으면 적어 두세요.</span>':'<span>병원에서 들은 날짜를 적어 주세요.</span>'}<button class="b" data-a="sheet" data-k="next" data-t="${k}">${at?'날짜 바꾸기':'날짜 적기'}</button></div>
  ${at?calBtn(i,k):''}
  <div class="lb">받은 기록</div>${L.map(x=>`<button class="card" data-a="edit" data-k="${x.id}"><span class="row"><span>${dot(x.date)}<br><span class="s">${esc(x.clinic)}</span></span><b>${esc([pkd(x)?x.product:'',amt(x)].filter(Boolean).join(' · '))||'기록'}</b></span></button>`).join('')}<p class="s">기록을 누르면 고치거나 지울 수 있어요.</p>
  <div class="lb">홈케어</div><div class="card">${careBox(k)}</div>
@@ -472,17 +510,20 @@ start(){const r=S.in,ios=S.os==='ios',SHARE='<svg width="22" height="22" viewBox
  <button class="b" data-a="skip">${r&&ios?'설치 없이 기록만 저장하기':'나중에 할게요'}</button></div>`},
 privacy(){const L=[['저장하는 곳','시술 기록·메모·금액권 내역은 이 휴대폰 브라우저 안에만 있어요. 병원이나 다른 서버로 보내지 않아요.'],['병원 QR','시술, 날짜, 회차, 금액권 숫자만 들어 있어요. 이름·연락처·차트번호는 넣지 않아요.'],['종이 보관','QR 종이를 다른 사람이 찍으면 그날 받은 시술을 볼 수 있어요. 저장한 뒤에는 버려 주세요.'],['접속 기록','앱 화면을 불러올 때 사이트 운영 업체에 접속 주소(IP)가 남을 수 있어요. 달력에 넣을 때는 알림 날짜만 전달되고 시술 이름은 전달되지 않아요.'],['지워지는 경우','인터넷 사용 기록을 지우거나, 앱을 삭제하거나, 휴대폰을 바꾸면 기록이 사라져요. 가끔 백업해 주세요.'],['참고용 기록','병원의 공식 진료기록이 아니에요. 홈케어와 다음 시기는 참고용이고, 의학적 판단은 진료로 확인해 주세요.']];
  return head('내 기록은 어디에 저장되나요?')+`<div class="bd">${L.map(x=>`<div class="card"><b class="big">${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`},
-form(){const f=S.form,t=T[f.t];return head(f.id?'기록 고치기':'직접 기록')+`<div class="bd">${f.id?`<div class="big">${t.name}</div>`:`<div class="lb">어떤 시술을 받았나요?</div><div class="chips">${groups(k=>k===f.t)}</div>`}
- ${t?`<label class="f">받은 날<input type="date" id="f-date" data-f="date" max="${today()}" value="${esc(f.date)}"></label>${pks(f)?`<div class="f">그날 받은 것<div class="chips" style="color:var(--ink)">${pks(f).map(x=>`<button data-a="fpk" data-k="${x}" aria-pressed="${pkOn(f,x)}">${T[x].name}</button>`).join('')}</div></div>`:''}<div class="two">${pks(f)?'':`<label class="f">제품·부위 (선택)<input id="f-product" data-f="product" maxlength="40" value="${esc(f.product)}"></label>`}${t.noAmt?'':`<label class="f">${t.unit?`양 (${t.unit}, 선택)`:'양 (선택)'}<input id="f-amount" data-f="amount" maxlength="8" inputmode="decimal" value="${esc(f.amount)}"></label>`}</div>
+form(){const f=S.form,nw=f.cn!==undefined,t=nw?{unit:'',name:f.cn}:T[f.t],h=nw?'주기는 직접 골라 주세요':ivHint(f.t);return head(f.id?'기록 고치기':'직접 기록')+`<div class="bd">${nw||t.cu?`<label class="f">시술 이름<input id="f-cn" data-f="cn" maxlength="24" placeholder="예: 써마지" value="${esc(nw?f.cn:t.name)}"></label>`:`<div class="row"><div class="big" style="font-size:22px">${t.name}</div>${f.id?'':'<button class="del" style="color:var(--deep);text-decoration:underline" data-a="back">바꾸기</button>'}</div>`}
+ <label class="f">받은 날<input type="date" id="f-date" data-f="date" max="${today()}" value="${esc(f.date)}"></label>${!nw&&pks(f)?`<div class="f">그날 받은 것<div class="chips" style="color:var(--ink)">${pks(f).map(x=>`<button data-a="fpk" data-k="${x}" aria-pressed="${pkOn(f,x)}">${T[x].name}</button>`).join('')}</div></div>`:''}
+ <label class="f">다음 시기<select id="f-iv" data-f="iv"><option value="">${nw||t.cu||!t.next(1,3)?'고르지 않음':'기본 주기대로'}</option>${IV.slice(1).map(v=>`<option value="${v}" ${f.iv===v?'selected':''}>${ivName(v)} 뒤</option>`).join('')}<option value="d" ${f.iv==='d'?'selected':''}>날짜로 고르기</option>${nw||t.cu||!t.next(1,3)?'':`<option value="0" ${f.iv==='0'?'selected':''}>알려 주지 않기</option>`}</select><span class="s">${h}</span></label>
+ ${f.iv==='d'?`<label class="f">다음에 받을 날<input type="date" id="f-nx" data-f="nx" min="${today()}" value="${esc(f.nx||'')}"></label>`:''}
+ <div class="two">${!nw&&pks(f)?'':`<label class="f">제품·부위 (선택)<input id="f-product" data-f="product" maxlength="40" value="${esc(f.product)}"></label>`}${t.noAmt?'':`<label class="f">${t.unit?`양 (${t.unit}, 선택)`:'양 (선택)'}<input id="f-amount" data-f="amount" maxlength="8" value="${esc(f.amount)}"></label>`}</div>
  <div class="two"><label class="f">이번 회차 (선택)<input id="f-n" data-f="n" inputmode="numeric" maxlength="2" value="${esc(f.n)}"></label><label class="f">총 회차<input id="f-total" data-f="total" inputmode="numeric" maxlength="2" value="${esc(f.total)}"></label></div>
- <label class="f">병원 (선택)<input id="f-clinic" data-f="clinic" maxlength="30" placeholder="다른 병원도 괜찮아요" value="${esc(f.clinic)}"></label>`:''}</div>
- <div class="ft">${f.id?`<button class="b x" data-a="sheet" data-k="del">지우기</button>`:''}<button class="b p" data-a="saveForm" ${t?'':'disabled'}>저장</button></div>`}
+ <label class="f">병원 (선택)<input id="f-clinic" data-f="clinic" maxlength="30" placeholder="다른 병원도 괜찮아요" value="${esc(f.clinic)}"></label></div>
+ <div class="ft">${f.id?`<button class="b x" data-a="sheet" data-k="del">지우기</button>`:''}<button class="b p" data-a="saveForm">저장</button></div>`}
 };
 const careNow=i=>{const n=-diff(i.date),k=n<1?'오늘':n<=7?'3일':'3~4주';return T[i.t].care[k].map(([,x])=>`<div class="tip"><b>${T[i.t].name}</b> ${x}</div>`).join('')};
-const careBox=k=>{const c=T[k].care;if(!c)return '<span class="s">홈케어 문구 준비 중이에요. 원장님이 검토한 문구가 들어올 자리예요.</span>';const on=S.care[k]||'오늘';return `<div class="three tabs">${Object.keys(c).map(x=>`<button data-a="care" data-t="${k}" data-k="${x}" aria-pressed="${x===on}">${x}</button>`).join('')}</div>${c[on].map(([a,x])=>`<div style="display:flex;gap:10px"><b style="flex:none;color:${a==='피해요'?'var(--rose)':'var(--deep)'}">${a}</b><span>${x}</span></div>`).join('')}<span class="s">원장님 검토 전 초안 · 불편한 증상은 병원에 문의해 주세요</span>`};
+const careBox=k=>{const c=T[k].care;if(!c)return T[k].ext?'<span class="s">홈케어는 시술받은 병원의 안내를 따라 주세요.</span>':'<span class="s">홈케어 문구 준비 중이에요. 원장님이 검토한 문구가 들어올 자리예요.</span>';const on=S.care[k]||'오늘';return `<div class="three tabs">${Object.keys(c).map(x=>`<button data-a="care" data-t="${k}" data-k="${x}" aria-pressed="${x===on}">${x}</button>`).join('')}</div>${c[on].map(([a,x])=>`<div style="display:flex;gap:10px"><b style="flex:none;color:${a==='피해요'?'var(--rose)':'var(--deep)'}">${a}</b><span>${x}</span></div>`).join('')}<span class="s">원장님 검토 전 초안 · 불편한 증상은 병원에 문의해 주세요</span>`};
 const steps=a=>a.map((x,i)=>`<div class="step"><span class="num">${i+1}</span><span>${x}</span></div>`).join('');
 const installBox=r=>`<div class="two tabs"><button data-a="os" data-k="and" aria-pressed="${S.os==='and'}">안드로이드</button><button data-a="os" data-k="ios" aria-pressed="${S.os==='ios'}">아이폰</button></div><div class="card"><b>휴대폰 홈 화면에 나시다 두기</b>${S.os==='and'&&ask?'<button class="b p" data-a="setup">홈 화면에 설치하기</button>':''}${S.os==='and'?steps(['크롬 오른쪽 위 <b>⋮</b>를 눌러요','<b>홈 화면에 추가</b>를 눌러요','<b>설치</b>를 누르면 끝이에요. 기록은 그대로 보여요']):steps([...(r?['아래 <b>기록 복사</b>를 눌러요']:[]),'사파리에서 <b>공유 버튼</b>을 눌러요','목록을 올려 <b>홈 화면에 추가</b>를 눌러요',...(r?['홈 화면의 나시다를 열고 <b>QR 찍기 → 복사한 기록 붙여넣기</b>를 누르면 오늘 기록이 옮겨져요']:['다음부터는 홈 화면의 나시다에서 <b>QR 찍기</b>를 눌러 주세요'])])}${S.os==='ios'&&r?'<button class="b m" data-a="copyRec">기록 복사</button><span class="s">아이폰은 사파리와 홈 화면 앱의 저장 공간이 달라서 처음 한 번만 옮겨요.</span>':''}</div>`;
-const calInfo=i=>{const at=nextOf(i),rem=shift(at,-14),on=diff(rem)>0?rem:shift(today(),1);const z=s=>s.replaceAll('-','');return{at,on,url:`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('나시다: 다음 시기 확인')}&dates=${z(on)}/${z(shift(on,1))}`}};
+const calInfo=i=>{const at=nextOf(i),rem=shift(at,(day(at)-day(i.date))/864e5<=21?-2:-14),on=diff(rem)>0?rem:shift(today(),1);const z=s=>s.replaceAll('-','');return{at,on,url:`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('나시다: 다음 시기 확인')}&dates=${z(on)}/${z(shift(on,1))}`}};
 /* 아이폰은 앱이 만든 달력 파일을 막아서, 서버에 날짜별로 올려 둔 파일(cal/날짜.ics, 내용은 모두 같음)을 엶 */
 const icsFile=d=>d>='2026-12-18'&&d<='2029-12-31'?`${BASE.replace('#','')}cal/${d}.ics`:'';
 /* 기본 캘린더: 아이폰 홈 화면 앱은 안에서 달력 파일을 못 띄워서(빈 화면) 사파리로 넘기고, 갤럭시는 파일을 받아 열면 캘린더가 뜸 */
@@ -491,7 +532,7 @@ const icsLink=f=>S.os==='ios'?saf(f)+(APP?' data-cal="1"':''):`href="${f}" downl
 const calBtn=(i,k)=>{const c=calInfo(i),f=icsFile(c.on),ios=S.os==='ios';return `<div class="stk"><div class="row"><b>캘린더에 넣기</b><span class="s">${dot(c.on)}에 알림</span></div><div class="${f?'two':''}">${f?`<a class="b" ${icsLink(f)}>${ios?'아이폰':'갤럭시'} 캘린더</a>`:''}<a class="b" ${saf(c.url)}>구글 캘린더</a></div><span class="s">${ios?'캘린더가 뜨면 「추가」나 「저장」을 눌러 주세요.':'갤럭시 캘린더는 받은 파일에서 「열기」를, 구글은 「저장」을 눌러 주세요.'} <button style="border:0;background:none;padding:8px 0;color:var(--deep);text-decoration:underline" data-a="sheet" data-k="cal" data-t="${k}">안 되면 다른 방법</button></span></div>`};
 const SH={
  text:s=>`<h2>직접 복사해 주세요</h2><textarea readonly aria-label="복사할 내용">${esc(s.txt)}</textarea>`,
- next:s=>{const i=of(s.t)[0];return `<h2>${T[s.t].name} 다음 시기</h2><label class="f">날짜<input type="date" id="nx" min="${today()}" value="${nextOf(i)||''}"></label><button class="b p" data-a="setNext" data-t="${s.t}">저장</button>${i.next&&T[i.t].next(i.n,i.total)?`<button class="b" data-a="autoNext" data-t="${s.t}">기본 시기로 되돌리기</button>`:''}`},
+ next:s=>{const i=of(s.t)[0];return `<h2>${T[s.t].name} 다음 시기</h2><label class="f">날짜<input type="date" id="nx" min="${today()}" value="${nextOf(i)||''}"></label><button class="b p" data-a="setNext" data-t="${s.t}">저장</button>${i.next&&ivOf(i)?`<button class="b" data-a="autoNext" data-t="${s.t}">기본 시기로 되돌리기</button>`:''}`},
  cal:s=>{const c=calInfo(of(s.t)[0]),f=icsFile(c.on),ios=S.os==='ios';return `<h2>다른 방법으로 넣기</h2><p class="s">${ios?'아래에서 되는 것 하나만 쓰시면 돼요.':'구글 캘린더에 넣으면, 같은 구글 계정을 쓰는 갤럭시 캘린더에도 함께 보여요.'}</p>${ios&&f?`<a class="b p" href="${f.replace('https:','webcal:')}">아이폰 캘린더 앱으로 열기</a><p class="s">「구독」을 누르면 나시다 캘린더가 따로 하나 생겨요.</p>`:''}<a class="b ${ios?'':'p'}" ${saf(c.url)}>구글 캘린더에 넣기</a>${REAL?`<button class="b" data-a="ics" data-t="${s.t}">캘린더 파일 공유하기</button>`:''}<p class="s">캘린더에는 시술 이름 없이 「나시다: 다음 시기 확인」으로 적혀요.</p>`},
  backup:s=>`<h2>백업 내보내기</h2><p>아래 글자를 메모장이나 나에게 보내기 카톡에 붙여 두세요. 시술 기록이 들어 있으니 다른 사람에게는 보내지 마세요.</p><textarea readonly aria-label="백업 내용">${esc(s.txt)}</textarea><button class="b p" data-a="copyBackup">글자 복사</button>${REAL?'<button class="b" data-a="saveFile">파일로 저장</button>':'<p class="s">실제 앱에서는 파일로 저장돼요.</p>'}`,
  restore:()=>`<h2>백업 불러오기</h2><label class="f">백업한 글자 붙여 넣기<textarea id="rs"></textarea></label>${REAL?'<label class="b">백업 파일 고르기<input type="file" accept=".txt,text/plain" id="rf" hidden></label>':''}<p class="s">지금 있는 기록은 백업한 기록으로 바뀌어요.</p><button class="b p" data-a="restore">불러오기</button>`,
@@ -522,19 +563,21 @@ const A={
  shoot:()=>open(decode(BASE+encode(F))),
  paste:()=>open(decode(S.paste)),
  add(d){const r=S.in,q=seen(r);if(q.dup){toast('이미 추가한 기록이에요');return}if(d.k==='rep'&&q.other){D.items=D.items.filter(i=>i.v!==q.other);delete D.visits[q.other]}D.items=D.items.filter(i=>i.v!==r.r);
-  for(const i of r.items)D.items.push({...i,id:uid(),v:r.r,date:r.date,clinic:'마이미의원',src:'qr'});
+  for(const i of r.items){const iv=of(i.t)[0]?.iv;D.items.push({...i,id:uid(),v:r.r,date:r.date,clinic:'마이미의원',src:'qr',...(iv?{iv}:{})})}
   D.visits[r.r]={w:1,code:encode(r),date:r.date,ts:[...new Set(r.items.map(i=>i.t))],memo:cut(S.memo,80),cut:r.cut,bal:r.bal,buy:r.buy};save();S.paste='';S.stack=[{s:'done'}];draw()},
  os(d){S.os=d.k;draw()},care(d){S.care[d.t]=d.k;draw()},
  copyRec(){copy(BASE+encode(S.in),'복사했어요. 홈 화면의 나시다에서 붙여 넣어 주세요')},
  lv(d){S.cv=d.k;try{localStorage.setItem('nasida.view',d.k)}catch{}draw()},cday(d){S.cd=S.cd===d.k?'':d.k;draw();app.querySelector(`[data-a=cday][data-k="${d.k}"]`)?.focus({preventScroll:true})},
  cmove(d){const f=day((S.cm||today().slice(0,7))+'-01');S.cm=+d.k?iso(new Date(f.getFullYear(),f.getMonth()+ +d.k,1)).slice(0,7):'';S.cd='';draw()},
- new(d){S.form={t:'',date:d?.k||today(),product:'',amount:'',n:'',total:'',clinic:''};go('form')},
- pick(d){if(S.form.t!==d.k&&(T[d.k].pick||T[d.k].multi||T[S.form.t]?.pick||T[S.form.t]?.multi))S.form.product='';S.form.t=d.k;draw()},fpk(d){pkSet(S.form,d.k);draw()},
- edit(d){const i=D.items.find(x=>x.id===d.k);S.form={product:'',amount:'',n:'',total:'',...i};go('form')},
- saveForm(){const f=S.form,t0=T[f.t];if(!okDate(f.date)||f.date>today()){toast('받은 날을 오늘이나 지난 날짜로 골라 주세요');return}
+ new(d){S.form={t:'',date:d?.k||today(),product:'',amount:'',n:'',total:'',clinic:'',iv:''};S.pq='';go('pickT')},pcat(d){S.pg=d.k;$('#plist').innerHTML=pList();app.querySelector(`[data-a=pcat][data-k="${d.k}"]`)?.focus({preventScroll:true})},
+ pick(d){const f=S.form;if(d.k==='+'){f.t='';f.cn=cName(S.pq);f.iv=''}else{if(f.t!==d.k){f.product='';f.amount=''}f.t=d.k;delete f.cn;f.iv=of(d.k)[0]?.iv||''}go('form')},fpk(d){pkSet(S.form,d.k);draw()},
+ edit(d){const i=D.items.find(x=>x.id===d.k);S.form={product:'',amount:'',n:'',total:'',...i,iv:i.next?'d':i.iv||'',nx:i.next||''};go('form')},
+ saveForm(){const f=S.form;let nn='';if(f.cn!==undefined&&(!f.id||T[f.t]?.cu)){nn=cName(f.cn);if(!nn){toast('시술 이름을 적어 주세요');return}}const t0=nn?{}:T[f.t];if(!okDate(f.date)||f.date>today()){toast('받은 날을 오늘이나 지난 날짜로 골라 주세요');return}
   const n=parseInt(f.n)||0,tot=parseInt(f.total)||0;if(n&&tot&&n>tot){toast('이번 회차가 총 회차보다 커요');return}if(!n&&tot){toast('이번이 몇 회차인지도 적어 주세요');return}
-  const o={t:f.t,date:f.date,product:cut(f.product,40),amount:t0.noAmt?'':cut(f.amount,8),clinic:cut(f.clinic,30)||'직접 입력',used:n&&f.used<=n?f.used:undefined,n:n||undefined,total:n?(tot||Math.max(3,n)):undefined};
-  if(f.id){const i=D.items.find(x=>x.id===f.id);if(i.date!==o.date){if(D.items.filter(x=>x.v===i.v).length>1)i.v=uid();delete i.next}Object.assign(i,o)}else D.items.push({id:uid(),v:uid(),src:'me',...o});
+  if(f.iv==='d'&&!okDate(String(f.nx))){toast('다음에 받을 날을 골라 주세요');return}
+  if(nn){const cu=D.custom??={};if(f.id)cu[f.t]=nn;else{const k=pickL().find(([,x])=>nz(x.name)===nz(nn))?.[0];if(k)f.t=k;else{f.t='u'+uid();cu[f.t]=nn}}reg(D)}
+  const o={t:f.t,iv:ivOk(f.iv)?f.iv:undefined,next:f.iv==='d'?f.nx:undefined,date:f.date,product:cut(f.product,40),amount:t0.noAmt?'':cut(f.amount,8),clinic:cut(f.clinic,30)||'직접 입력',used:n&&f.used<=n?f.used:undefined,n:n||undefined,total:n?(tot||Math.max(3,n)):undefined};
+  if(f.id){const i=D.items.find(x=>x.id===f.id);if(i.date!==o.date&&D.items.filter(x=>x.v===i.v).length>1)i.v=uid();Object.assign(i,o)}else D.items.push({id:uid(),v:uid(),src:'me',...o});
   save();toast('저장했어요');S.stack=[{s:'detail',k:f.t}];draw()},
  delItem(){const t=S.form.t,v=S.form.v;D.items=D.items.filter(x=>x.id!==S.form.id);if(!D.items.some(x=>x.v===v)&&!D.visits[v]?.bal)delete D.visits[v];save();toast('지웠어요');if(of(t).length){S.stack=[{s:'detail',k:t}];S.sheet=null;draw()}else home('home')},
  setNext(d){const v=$('#nx').value;if(!okDate(v)){toast('날짜를 골라 주세요');return}of(d.t)[0].next=v;save();S.sheet=null;draw()},
@@ -546,7 +589,8 @@ const A={
  reset(){D=sample();save();toast('예시 기록으로 돌아왔어요');home('home')}
 };
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='closeBg'){if(e.target===b)A.close();return}A[b.dataset.a]?.(b.dataset)});
-app.addEventListener('input',e=>{const d=e.target.dataset;if(d.f)S.form[d.f]=e.target.value;if(d.m)S[d.m]=e.target.value});
+app.addEventListener('input',e=>{const d=e.target.dataset;if(d.f)S.form[d.f]=e.target.value;if(d.m)S[d.m]=e.target.value;if(d.m==='pq')$('#plist').innerHTML=pList()});
+app.addEventListener('change',e=>{if(e.target.dataset.f==='iv')draw()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)A.close()});
 
 /* ── 실제 휴대폰에서만 쓰는 기능 ── */
