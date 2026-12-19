@@ -246,7 +246,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1219-236ab';
+const VER='1219-39963';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -285,7 +285,7 @@ const btx=i=>{if(!BX[i.t]||!i.product||/보톡스/.test(i.product))return null;c
 const nm=i=>pkd(i)?`실펌X + ${i.product} + 크라이오`:btx(i)?.n||T[i.t].name;
 const amt=i=>[pkd(i)?'':btx(i)?btx(i).b:i.product,i.amount&&!T[i.t].noAmt?i.amount+T[i.t].unit:'',i.n?`${i.total}회 중 ${nth(i)}회`:''].filter(Boolean).join(' · ');
 let tt;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)};
-const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);toast(msg)}catch{S.sheet={k:'text',txt};draw()}};
+const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);toast(msg);return true}catch{S.sheet={k:'text',txt};draw();return false}};
 
 /* ── 저장 ── */
 const passSample=()=>({b:{date:shift(today(),-107),ts:['wb'],w:1,buy:'4000000',cut:'200000',bal:'3800000'},a:{date:shift(today(),-30),ts:['ti'],w:1,cut:'328500',bal:'3471500'}});
@@ -661,7 +661,7 @@ const SH={
  text:s=>`<h2>직접 복사해 주세요</h2><textarea readonly aria-label="복사할 내용">${esc(s.txt)}</textarea>`,
  next:s=>{const i=of(s.t)[0];return `<h2>${T[s.t].name} 다음 시기</h2><label class="f">날짜<input type="date" id="nx" min="${today()}" value="${nextOf(i)||''}"></label><button class="b p" data-a="setNext" data-t="${s.t}">저장</button>${i.next&&ivOf(i)?`<button class="b" data-a="autoNext" data-t="${s.t}">기본 시기로 되돌리기</button>`:''}`},
  cal:s=>{const c=calInfo(of(s.t)[0]),f=icsFile(c.on),ios=S.os==='ios';return `<h2>다른 방법으로 넣기</h2><p class="s">${ios?'아래에서 되는 것 하나만 쓰시면 돼요.':'구글 캘린더에 넣으면, 같은 구글 계정을 쓰는 갤럭시 캘린더에도 함께 보여요.'}</p>${ios&&f?`<a class="b p" href="${f.replace('https:','webcal:')}">아이폰 캘린더 앱으로 열기</a><p class="s">「구독」을 누르면 나시다 캘린더가 따로 하나 생겨요.</p>`:''}<a class="b ${ios?'':'p'}" ${saf(c.url)}>구글 캘린더에 넣기</a>${REAL?`<button class="b" data-a="ics" data-t="${s.t}">캘린더 파일 공유하기</button>`:''}<p class="s">캘린더에는 시술 이름 없이 「나시다: 다음 시기 확인」으로 적혀요.</p>`},
- backup:s=>`<h2>백업 내보내기</h2><p>아래 글자를 메모장이나 나에게 보내기 카톡에 붙여 두세요. 시술 기록이 들어 있으니 다른 사람에게는 보내지 마세요.</p><textarea readonly aria-label="백업 내용">${esc(s.txt)}</textarea><button class="b p" data-a="copyBackup">글자 복사</button>${REAL?'<button class="b" data-a="saveFile">파일로 저장</button>':'<p class="s">실제 앱에서는 파일로 저장돼요.</p>'}`,
+ backup:s=>`<h2>백업 내보내기</h2><p>자동으로 보관되는 곳은 없어요. 아래 두 가지 중 하나로 직접 보관해 주세요.</p><p><b>글자 복사</b> → 카톡 「나에게 보내기」나 메모장에 붙여 넣기${REAL?`<br><b>파일로 저장</b> → ${S.os==='ios'?'「파일에 저장」을 골라 iCloud Drive에 두기':'내 드라이브나 다운로드 폴더에 두기'}`:''}</p><p class="s">지금까지의 기록 ${D.items.length}개가 들어 있어요. 다른 사람에게는 보내지 마세요.</p><textarea readonly aria-label="백업 내용">${esc(s.txt)}</textarea><button class="b p" data-a="copyBackup">글자 복사</button>${REAL?'<button class="b" data-a="saveFile">파일로 저장</button>':'<p class="s">실제 앱에서는 파일로 저장돼요.</p>'}`,
  restore:()=>`<h2>백업 불러오기</h2><label class="f">백업한 글자 붙여 넣기<textarea id="rs"></textarea></label>${REAL?'<label class="b">백업 파일 고르기<input type="file" accept=".txt,text/plain" id="rf" hidden></label>':''}<p class="s">지금 있는 기록은 백업한 기록으로 바뀌어요.</p><button class="b p" data-a="restore">불러오기</button>`,
  reset:()=>`<h2>처음부터 다시 할까요?</h2><p>지금까지 추가한 기록이 지워지고 예시 기록 3개로 돌아가요.</p><button class="b p" data-a="reset">처음부터</button>`,
  wipe:()=>`<h2>기록을 모두 지울까요?</h2><p>이 휴대폰에 저장된 시술 기록과 금액권 내역이 모두 사라져요. 되돌릴 수 없어요.</p><button class="b x" data-a="wipe">모두 지우기</button>`,
@@ -722,8 +722,8 @@ const A={
  delItem(){const t=S.form.t,v=S.form.v;D.items=D.items.filter(x=>x.id!==S.form.id);if(!D.items.some(x=>x.v===v)&&!D.visits[v]?.bal)delete D.visits[v];save();toast('지웠어요');if(of(t).length){S.stack=[{s:'detail',k:t}];S.sheet=null;draw()}else home('home')},
  setNext(d){const v=$('#nx').value;if(!okDate(v)){toast('날짜를 골라 주세요');return}of(d.t)[0].next=v;save();S.sheet=null;draw()},
  autoNext(d){delete of(d.t)[0].next;save();S.sheet=null;draw()},
- backup(){bkSet();S.sheet={k:'backup',txt:'NASIDA1.'+b64.enc(JSON.stringify(D))};draw()},
- copyBackup(){copy(S.sheet.txt,'복사했어요')},
+ backup(){S.sheet={k:'backup',txt:'NASIDA1.'+b64.enc(JSON.stringify(D))};draw()},
+ async copyBackup(){if(await copy(S.sheet.txt,'복사했어요. 카톡 「나에게 보내기」에 붙여 두세요')){bkSet();S.sheet=null;draw()}},
  restore(){try{const x=JSON.parse(b64.dec($('#rs').value.trim().replace(/^NASIDA1\./,'')));if(!good(x))throw 0;D=fix(x);save();toast('불러왔어요');home('home')}catch{toast('백업 글자가 맞지 않아요')}},
  ib(){S.ib=1;draw()},all(){S.all=1;draw()},more(){S.more=!S.more;draw()},bkLater(){bkSet();toast('설정에서 언제든 백업할 수 있어요');draw()},
  fill(d){S.form={t:d.k,date:'',product:'',amount:'',n:d.n,total:d.tot,clinic:'마이미의원',iv:''};go('form')},
@@ -751,10 +751,10 @@ function camera(on){
  if(!navigator.mediaDevices?.getUserMedia){say('이 브라우저에서는 카메라를 켤 수 없어요. 아래 「사진에서 QR 찾기」를 써 주세요');return}
  run().catch(e=>say(e.name==='NotAllowedError'?'카메라 사용이 꺼져 있어요. 휴대폰 설정에서 카메라를 허용하거나 「사진에서 QR 찾기」를 써 주세요':'카메라를 켜지 못했어요. 「사진에서 QR 찾기」를 써 주세요'));
 }
-const give=async(name,type,text)=>{const f=new File([text],name,{type});try{if(APP&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
- const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
+const give=async(name,type,text)=>{const f=new File([text],name,{type});try{if(APP&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return true}}catch(e){if(e.name==='AbortError')return false}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true};
 A.pasteClip=async()=>{try{const t=await navigator.clipboard.readText();S.paste=t;open(decode(t))}catch{toast('아래 칸을 길게 눌러 붙여 넣어 주세요')}};
-A.saveFile=()=>give(`nasida_backup_${today()}.txt`,'text/plain',S.sheet.txt);
+A.saveFile=async()=>{if(await give(`nasida_backup_${today()}.txt`,'text/plain',S.sheet.txt)){bkSet();toast('백업 파일을 만들었어요')}};
 A.ics=d=>{const c=calInfo(of(d.t)[0]),z=x=>x.replaceAll('-','');give('nasida.ics','text/calendar',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//nasida//KO','BEGIN:VEVENT',`UID:${uid()}@nasida`,`DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,'')}`,`DTSTART;VALUE=DATE:${z(c.on)}`,`DTEND;VALUE=DATE:${z(shift(c.on,1))}`,'SUMMARY:나시다: 다음 시기 확인','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:나시다','TRIGGER:PT10H','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'))};
 let ask=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;draw()});
 app.addEventListener('click',e=>{if(!e.target.closest('[data-cal]'))return;const t=S.stack.at(-1)?.k;setTimeout(()=>{if(!document.hidden&&!S.sheet&&S.stack.at(-1)?.k===t&&t){S.sheet={k:'cal',t};draw();toast('캘린더가 안 열렸으면 다른 방법을 골라 주세요')}},2500)});
