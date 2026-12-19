@@ -250,7 +250,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1219-e16b5';
+const VER='1219-62313';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -288,8 +288,8 @@ const BX={wb:'보톡스',mb:'보톡스',sb:'스킨보톡스',hy:'다한증 보�
 const btx=i=>{if(!BX[i.t]||!i.product||/보톡스/.test(i.product))return null;const b=(i.product.match(/국산|제오민|엘러간/g)||[]).join('·'),a=i.product.replace(/국산|제오민|엘러간/g,'').replace(/[\s·,]+$/,'').trim();return a?{n:i.t==='sl'?`침샘 보톡스 (${a})`:(i.t==='mb'&&/^[가-힣]{1,2}$/.test(a)?a:a+' ')+BX[i.t],b}:null};
 const nm=i=>pkd(i)?`실펌X + ${i.product} + 크라이오`:btx(i)?.n||T[i.t].name;
 /* 끊은 것은 이름 옆에(2cc 3회). 내맘대로·패키지는 그날 고른 것이 달라서 아래에. 그 아래에 도장(진한 칸 = 이번, 연한 칸 = 전) + 이번 회차 + 이번에 받은 것 */
-const amtH=i=>{if(!i.n)return esc(amt(i));const W=amt({...i,n:0}),own=T[i.t].g!=='패키지'&&!['cm','mn'].includes(i.t),w=own?'':W,u=i.used||1;return `<span class="tt">${own&&W?esc(W)+' ':''}${i.total}회</span><span class="ct">${i.total<=10?`<span class="dd1" aria-hidden="true">${Array.from({length:i.total},(_,k)=>`<i class="${k+1>i.n?'':k+1<=i.n-u?'was':'now1'}"></i>`).join('')}</span>`:''}<span><b>${nth(i)}</b>회차</span>${w?`<span class="wh">${esc(w)}${u>1?` <small>(${u}회 차감)</small>`:''}</span>`:u>1?`<span class="wh"><small>${u}회 차감</small></span>`:''}</span>`};
-const amt=i=>[pkd(i)?'':btx(i)?btx(i).b:i.product,i.amount&&!T[i.t].noAmt?i.amount+T[i.t].unit:'',i.n?`${i.total}회 중 ${nth(i)}회`:''].filter(Boolean).join(' · ');
+const amtH=i=>{const nb=i.note?`<span class="wh">이날은 ${esc(i.note)}</span>`:'';if(!i.n)return esc(amt(i))+(nb&&' · '+nb);const W=amt({...i,n:0}),own=T[i.t].g!=='패키지'&&!['cm','mn'].includes(i.t),w=own?'':W,u=i.used||1;return `<span class="tt">${own&&W?esc(W)+' ':''}${i.total}회</span><span class="ct">${i.total<=10?`<span class="dd1" aria-hidden="true">${Array.from({length:i.total},(_,k)=>`<i class="${k+1>i.n?'':k+1<=i.n-u?'was':'now1'}"></i>`).join('')}</span>`:''}<span><b>${nth(i)}</b>회차</span>${w?`<span class="wh">${esc(w)}${u>1?` <small>(${u}회 차감)</small>`:''}</span>`:u>1?`<span class="wh"><small>${u}회 차감</small></span>`:''}${nb}</span>`};
+const amt=i=>[pkd(i)?'':btx(i)?btx(i).b:nz(i.product)===nz(T[i.t].name)?'':i.product,i.amount&&!T[i.t].noAmt?i.amount+T[i.t].unit:'',i.n?`${i.total}회 중 ${nth(i)}회`:''].filter(Boolean).join(' · ');
 let tt;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)};
 const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);toast(msg);return true}catch{S.sheet={k:'text',txt};draw();return false}};
 
@@ -306,7 +306,7 @@ const reg=d=>{if(d?.custom&&typeof d.custom==='object')for(const[k,n]of Object.e
 const good=d=>d&&reg(d)&&Array.isArray(d.items)&&d.visits&&typeof d.visits==='object'&&d.items.every(i=>i&&Object.hasOwn(T,i.t)&&okDate(String(i.date))&&(!i.next||okDate(String(i.next))));
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch{}
 function planOk(d){const p=d.plan;if(!p)return d;if(typeof p!=='object'||!okDate(String(p.date))||!Array.isArray(p.want)){delete d.plan;return d}d.plan={kind:cut(String(p.kind||'기타'),10),date:p.date,want:['lift','line','jaw','pore','dry','tone'].filter(x=>p.want.includes(x)).slice(0,3)};if(!d.plan.want.length)delete d.plan;return d}
-const fix=d=>{for(const i of d.items){const b=i.t==='mb'&&String(i.product||'').match(/^(승모근?|종아리|침샘)(?: (국산|제오민|엘러간))?$/);if(b){i.t=b[1]==='종아리'?'xca':b[1]==='침샘'?'sl':'xtr';i.product=b[2]||''}if(!/^\w{1,20}$/.test(i.id))i.id=uid();for(const f of['n','total','used'])if(i[f]!=null)i[f]=Math.min(99,Math.max(0,+i[f]|0))||undefined;if(i.n&&!i.total)i.total=i.n;if(i.iv&&!ivOk(i.iv))delete i.iv;if(i.ap)i.ap=1;else delete i.ap;const c=Math.round(+i.pay*10)/10;if(c>0&&c<=99999)i.pay=c;else delete i.pay}
+const fix=d=>{for(const i of d.items){const b=i.t==='mb'&&String(i.product||'').match(/^(승모근?|종아리|침샘)(?: (국산|제오민|엘러간))?$/);if(b){i.t=b[1]==='종아리'?'xca':b[1]==='침샘'?'sl':'xtr';i.product=b[2]||''}if(!/^\w{1,20}$/.test(i.id))i.id=uid();for(const f of['n','total','used'])if(i[f]!=null)i[f]=Math.min(99,Math.max(0,+i[f]|0))||undefined;if(i.n&&!i.total)i.total=i.n;if(i.iv&&!ivOk(i.iv))delete i.iv;if(i.ap)i.ap=1;else delete i.ap;if(i.note)i.note=cut(i.note,10);else delete i.note;const c=Math.round(+i.pay*10)/10;if(c>0&&c<=99999)i.pay=c;else delete i.pay}
  for(const k of['a','b'])if(d.visits[k]&&!d.visits[k].w)delete d.visits[k];
  for(const[k,v]of Object.entries(d.visits)){if(!v||typeof v!=='object'){delete d.visits[k];continue}const x=d.items.filter(i=>i.v===k);for(const f of['cut','bal','buy'])v[f]=v.w||!v[f]?num(v[f]):num(Math.round(Number(v[f])*1e4)||0);v.w=1;v.ts=(Array.isArray(v.ts)?v.ts:x.map(i=>i.t)).filter(t=>Object.hasOwn(T,t));if(!okDate(String(v.date)))v.date=x[0]?.date}
  const p=passSample();for(const k of['b','a'])if(!d.visits[k]&&d.items.some(i=>i.v===k))d.visits={[k]:p[k],...d.visits};return planOk(d)};
@@ -318,14 +318,14 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{toast('이
    자주 쓰는 말은 한 글자(제어 문자)로 줄여 QR을 성기게 만듦. DIC 순서를 바꾸면 예전 QR을 못 읽으니 바꾸지 말 것 */
 const DIC=['제오민','국산','엘러간','얼굴전체','자갈턱','이마','눈가','미간','턱라인','레블라이트 토닝','클라리티','리쥬란HB플러스','리쥬란','리투오','고우리','실펌X','골드PTT','아쿠아필','제네시스','LDM 24분','LDM','소노케어','크라이오','비타민','벨로테로','쥬비덤','팔자','앞볼','목','턱'].map((w,k)=>[w,String.fromCharCode(k<9?k+1:k+2)]);
 const clean=(v,n)=>cut(v,n).replace(/[|,;\x00-\x1f]/g,' ').trim();
-const encode=s=>{const it=s.items.map(i=>[i.t,clean(i.product,40),T[i.t].noAmt?'':clean(i.amount,8),...(i.n?[i.n,i.total,i.used>1?i.used:'']:[])].join(',').replace(/,+$/,'')).join(';');
+const encode=s=>{const it=s.items.map(i=>[i.t,clean(i.product,40),T[i.t].noAmt?'':clean(i.amount,8),...(i.n||i.note?[i.n||'',i.n?i.total:'',i.used>1?i.used:'',clean(i.note,10)]:[])].join(',').replace(/,+$/,'')).join(';');
  let x=[s.r,Math.round((day(s.date)-day('1970-01-01'))/864e5).toString(36),it,num(s.cut),num(s.bal),num(s.buy)].join('|').replace(/\|+$/,'');
  for(const[w,c]of DIC)x=x.replaceAll(w,c);return '4'+b64.enc(x)};
 const decode=txt=>{try{
  const c=String(txt).trim().match(/(?:#|^)4([A-Za-z0-9_-]{12,1500})(?:\s|$)/)?.[1];let x=b64.dec(c);for(const[w,k]of DIC)x=x.replaceAll(k,w);
  const a=x.split('|'),date=shift('1970-01-01',parseInt(a[1],36));if(!okDate(date)||date<'2020-01-01'||date>'2100-01-01'||!a[2])return null;
  const L=a[2].split(';');if(L.length>20)return null;
- const items=L.map(y=>{const z=y.split(',');if(!Object.hasOwn(T,z[0])||T[z[0]].ext)throw 0;const n=+z[3]|0,u=+z[5]|0;return{t:z[0],product:cut(z[1],40),amount:cut(z[2],8),...(n>0?{n,total:Math.max(n,+z[4]|0),...(u>1&&u<=n?{used:u}:{})}:{})}});
+ const items=L.map(y=>{const z=y.split(',');if(!Object.hasOwn(T,z[0])||T[z[0]].ext)throw 0;const n=+z[3]|0,u=+z[5]|0;return{t:z[0],product:cut(z[1],40),amount:cut(z[2],8),...(n>0?{n,total:Math.max(n,+z[4]|0),...(u>1&&u<=n?{used:u}:{})}:{}),...(z[6]?{note:cut(z[6],10)}:{})}});
  return{r:cut(a[0],12),date,items,cut:num(a[3]),bal:num(a[4]),buy:num(a[5])}}catch{return null}};
 
 /* ── 다음 시기 ── */
@@ -644,7 +644,7 @@ form(){const f=S.form,nw=f.cn!==undefined,t=nw?{unit:'',name:f.cn}:T[f.t],h=nw?'
  <label class="f">다음 시기<select id="f-iv" data-f="iv"><option value="">${nw||t.cu||!t.next(1,3)?'고르지 않음':'기본 주기대로'}</option>${IV.slice(1).map(v=>`<option value="${v}" ${f.iv===v?'selected':''}>${ivName(v)} 뒤</option>`).join('')}<option value="d" ${f.iv==='d'?'selected':''}>날짜로 고르기</option>${nw||t.cu||!t.next(1,3)?'':`<option value="0" ${f.iv==='0'?'selected':''}>알려 주지 않기</option>`}</select><span class="s">${h}</span></label>
  ${f.iv==='d'?`<label class="f">다음에 받을 날<input type="date" id="f-nx" data-f="nx" min="${today()}" value="${esc(f.nx||'')}"></label>`:''}
  <div class="two">${!nw&&pks(f)?'':`<label class="f">제품·부위 (선택)<input id="f-product" data-f="product" maxlength="40" value="${esc(f.product)}"></label>`}${t.noAmt?'':`<label class="f">${t.unit?`양 (${t.unit}, 선택)`:'양 (선택)'}<input id="f-amount" data-f="amount" maxlength="8" value="${esc(f.amount)}"></label>`}</div>
- <div class="two"><label class="f">이번 회차 (선택)<input id="f-n" data-f="n" inputmode="numeric" maxlength="2" value="${esc(f.n)}"></label><label class="f">총 회차<input id="f-total" data-f="total" inputmode="numeric" maxlength="2" value="${esc(f.total)}"></label></div>
+ <div class="two"><label class="f">총 회차 (선택)<input id="f-total" data-f="total" inputmode="numeric" maxlength="2" value="${esc(f.total)}"></label><label class="f">이번 회차<input id="f-n" data-f="n" inputmode="numeric" maxlength="2" value="${esc(f.n)}"></label></div>
  <label class="f">병원 (선택)<input id="f-clinic" data-f="clinic" maxlength="30" placeholder="다른 병원도 괜찮아요" value="${esc(f.clinic)}"></label>
  <label class="f">비용 (만원, 선택)<input id="f-pay" data-f="pay" inputmode="decimal" maxlength="8" placeholder="예: 35" value="${esc(f.pay??'')}"><span class="s">나만 봐요. 이 휴대폰에만 저장돼요.</span></label></div>
  <div class="ft">${f.id?`<button class="b x" data-a="sheet" data-k="del">지우기</button>`:''}<button class="b p" data-a="saveForm">저장</button></div>`}
