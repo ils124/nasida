@@ -116,6 +116,8 @@ button.card{text-align:left;width:100%}
 .qm{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.qm button{position:relative;min-height:50px;border:1px solid var(--edge);background:none;border-radius:2px;padding:0;font-size:15px;color:var(--ink)}.qm small{display:block;font-size:12px;line-height:1.1;color:var(--sub)}.qm button[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}.qm button[aria-pressed=true] small{color:#fff}
 .cg{display:flex;flex-direction:column;gap:10px}.cg div{display:grid;grid-template-columns:84px minmax(0,1fr) auto;align-items:center;gap:10px;font-size:14px}.cg i{height:12px;background:var(--sage)}.cg b{font-weight:500}
 .del{flex:none;white-space:nowrap;border:0;background:none;min-height:44px;padding:0 6px;color:var(--rose);font-size:14px}
+.stats.sm b{font-size:22px;line-height:1.5;white-space:nowrap}.tl{position:relative;display:flex;flex-direction:column;padding-left:28px}.tl::before{content:'';position:absolute;left:6px;top:14px;bottom:34px;width:2px;background:#C3CCBE}.tl>*{position:relative}.tl>div::before,.tr1::before{content:'';position:absolute;left:-28px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--sage);box-sizing:border-box}.tl>div::before{background:var(--bg);border:2px solid var(--sage)}
+.tn{padding-bottom:22px}.tn b{font:500 19px/1.4 var(--serif)}.tn .b{width:auto;flex:none;min-height:44px;font-size:14px;padding:0 12px}.tr1{display:flex;flex-direction:column;gap:2px;border:0;background:none;padding:0 0 12px;text-align:left;color:var(--ink);font-size:15px;line-height:1.5;min-height:48px;width:100%}.tr1 b{font:400 22px/1.3 var(--num)}.tg{align-self:flex-start;margin:0 0 14px;padding:3px 10px;background:var(--mist);font-size:13px;color:var(--deep)}
 .nb{border:1px solid var(--edge);padding:16px;display:flex;flex-direction:column;gap:8px}.nb b{font-weight:500}.nb .b{min-height:46px}.hero .bar{margin:2px 0 8px}
 .mh{display:flex;align-items:center;justify-content:space-between;margin:0 -10px}.mh b{font:500 19px/1.4 var(--serif)}
 .mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.mg>span{font-size:13px;color:var(--sub);padding-bottom:6px}
@@ -246,7 +248,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1219-39963';
+const VER='1219-4f19d';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -338,7 +340,7 @@ const passes=()=>Object.values(D.visits).filter(v=>v.date&&v.bal!==''&&v.bal!=nu
 const latest=()=>[...new Set(D.items.map(i=>i.t))].map(t=>of(t)[0]).map(i=>({i,at:nextOf(i)})).sort((a,b)=>(a.at||'9').localeCompare(b.at||'9'));
 /* ap=1: 달만 아는 기록(날짜는 그달 15일로 둠) */
 const ym=d=>`${d.slice(0,4)===today().slice(0,4)?'':d.slice(0,4)+'년 '}${+d.slice(5,7)}월쯤`,dOf=i=>i.ap?ym(i.date):dot(i.date),abt=(i,at)=>i.ap&&!i.next?ym(at):about(at);
-const agoI=i=>i.ap&&-diff(i.date)<31?'최근':ago(i.date),ago=d=>{const n=-diff(d),m=Math.round(n/30.4);return n<1?'오늘':n<31?`${n}일 전`:m<12?`${m}개월 전`:`${Math.floor(m/12)}년${m%12?` ${m%12}개월`:''} 전`};
+const gapT=(a,b)=>{const n=Math.round((day(b.date)-day(a.date))/864e5),m=Math.round(n/30.4);return n<1?'':a.ap||b.ap||n>=60?`${Math.max(1,m)}개월`:n<14?`${n}일`:`${Math.round(n/7)}주`},agoI=i=>i.ap&&-diff(i.date)<31?'최근':ago(i.date),ago=d=>{const n=-diff(d),m=Math.round(n/30.4);return n<1?'오늘':n<31?`${n}일 전`:m<12?`${m}개월 전`:`${Math.floor(m/12)}년${m%12?` ${m%12}개월`:''} 전`};
 /* 마지막 백업 때 기록 개수(없으면 null) */
 const bkAt=()=>{try{const v=localStorage.getItem('nasida.bk');return v===null?null:+v||0}catch{return 0}},bkSet=()=>{try{localStorage.setItem('nasida.bk',D.items.length)}catch{}};
 /* 받은 회차 사이에 비어 있는 회차(QR을 안 찍은 날) */
@@ -587,9 +589,12 @@ set(){return `<div class="hd"><h2 class="t">설정</h2></div><div class="bd">
  <div class="lb s">함께 쓰기</div><div class="li"><button data-a="share">친구에게 나시다 보내기</button></div><p class="s">앱 주소만 보내요. 내 기록은 보내지 않아요.</p>
  <div class="lb s">개인정보</div><div class="li"><button data-a="go" data-s="privacy">내 기록은 어디에 저장되나요?</button><button data-a="sheet" data-k="${REAL?'wipe':'reset'}">${REAL?'내 기록 모두 지우기':'예시 기록으로 처음부터'}</button></div>${REAL?`<div class="li"><button data-a="fresh">새 버전 확인</button></div><p class="s">지금 버전 ${VER}</p>`:'<p class="s">처음 들어 있는 기록은 모두 예시예요.</p>'}</div>${nav()}`},
 detail({k}){const L=of(k),t=T[k],i=L[0];if(!i)return head(t.name)+'<div class="bd"><div class="card">기록이 없어요.</div></div>';const at=nextOf(i),m=ivName(ivOf(i)),gone=at&&at<today();
- return head(nm(i))+`<div class="bd"><div class="next"><span>${i.next?'내가 바꾼 날짜':m?`다음 시기 (지난 시술에서 ${m})`:'다음 시기'}</span><strong>${at?abt(i,at):isL(k)?'병원에서 안내해 드려요':'아직 안 정했어요'}</strong>${at?'':isL(k)?'<span>피부 상태와 회차에 따라 시기가 달라요. 들은 날짜가 있으면 적어 두세요.</span>':'<span>병원에서 들은 날짜를 적어 주세요.</span>'}<button class="b" data-a="sheet" data-k="next" data-t="${k}">${gone?'새 날짜 정하기':at?'날짜 바꾸기':'날짜 적기'}</button></div>
+ const iv=ivName(ivOf(i)),rows=S.dm===k?L:L.slice(0,6),third=i.n&&i.n<i.total?['남은 회차',`${i.total-i.n}회`]:iv?['보통 간격',iv]:null;
+ return head(nm(i))+`<div class="bd"><div class="${third?'three':'two'} stats sm"><div class="st"><span class="s">받은 기록</span><b>${L.length}번</b></div><div class="st"><span class="s">마지막</span><b>${agoI(i)}</b></div>${third?`<div class="st"><span class="s">${third[0]}</span><b>${third[1]}</b></div>`:''}</div>
+ <div class="tl"><div class="tn"><span class="s">${i.next?'내가 정한 다음 날짜':'다음 시기'}</span><div class="row"><b>${at?abt(i,at):isL(k)?'병원에서 안내해 드려요':'아직 안 정했어요'}</b><button class="b" data-a="sheet" data-k="next" data-t="${k}">${gone?'새 날짜 정하기':at?'날짜 바꾸기':'날짜 적기'}</button></div></div>
+ ${rows.map((x,j)=>{const p=L[j+1],a=[pkd(x)||btx(x)?x.product:'',btx(x)?"":amt({...x,n:0}),x.n?`${x.total}회 중 ${nth(x)}회`:''].filter((z,q,A)=>z&&A.indexOf(z)===q).join(' · ');return `<button class="tr1" data-a="edit" data-k="${x.id}"><span class="row"><b>${dOf(x)}</b>${x.pay?`<span class="s">${payT(x.pay)}</span>`:''}</span><span>${a?esc(a)+' ':''}<span class="s">${a&&x.clinic?'· ':''}${esc(x.clinic)||(a?'':'달만 적어 둔 기록')}</span></span></button>${p&&gapT(p,x)?`<span class="tg">${gapT(p,x)} 만에</span>`:''}`}).join('')}</div>
+ ${L.length>rows.length?`<button class="b" data-a="dmore" data-k="${k}">이전 기록 ${L.length-rows.length}개 더 보기</button>`:''}<p class="s">기록을 누르면 고치거나 지울 수 있어요.</p>
  ${at&&!gone?calBtn(i,k):''}
- <div class="lb">받은 기록</div>${L.map(x=>`<button class="card" data-a="edit" data-k="${x.id}"><span class="row"><span>${dOf(x)}<br><span class="s">${esc(x.clinic)||(x.ap?'달만 적어 둔 기록':'')}</span></span><b>${esc([pkd(x)?x.product:'',amt(x),x.pay?payT(x.pay):''].filter(Boolean).join(' · '))||(x.ap?'날짜 고치기 ›':'기록')}</b></span></button>`).join('')}<p class="s">기록을 누르면 고치거나 지울 수 있어요.</p>
  ${t.care?`<div class="lb">홈케어</div><div class="card">${careBox(k)}</div>`:''}
  ${vBox(k)}</div>
  <div class="ft"><a class="b" href="${LINK.kakao}" target="_blank" rel="noopener">카톡 문의</a><a class="b p" href="${LINK.book}" target="_blank" rel="noopener">예약하기</a></div>`},
@@ -694,7 +699,7 @@ const A={
  qsave(){const m=S.q.m,no=Object.keys(m).find(k=>!m[k].length);if(no){toast(`${qName(no)}를 받은 달을 골라 주세요. 기억이 안 나면 「빼기」를 눌러 주세요`.replace(/^(.*?)를/,(_,w)=>w+((w.charCodeAt(w.length-1)-44032)%28>0?'을':'를')));return}
   const v={};let n=0;for(const[k,M]of Object.entries(m))for(const x of M){const mid=x+'-15',date=mid>today()?today():mid;if(D.items.some(i=>i.t===k&&i.date.startsWith(x)))continue;D.items.push({id:uid(),v:v[x]??=uid(),src:'me',t:k,date,ap:1,product:'',amount:'',clinic:''});n++}
   qMark();save();S.cv='y';try{localStorage.setItem('nasida.view','y')}catch{}delete S.gm;home('log');toast(n?`${n}개를 적어 뒀어요`:'이미 적혀 있는 기록이에요')},
- cost(){S.py='';go('cost')},py(d){S.py=String(+(S.py||today().slice(0,4))+ +d.k);draw()},pmore(){S.pm=1;draw()},
+ cost(){S.py='';go('cost')},py(d){S.py=String(+(S.py||today().slice(0,4))+ +d.k);draw()},dmore(d){S.dm=d.k;draw()},pmore(){S.pm=1;draw()},
  async share(){const url='https://link.mymeclinic.com/nasida/?f',text='받은 시술과 다음 시기를 적어 두는 앱이에요. 기록은 내 휴대폰에만 저장돼요.';if(navigator.share)try{await navigator.share({title:'나시다 · 나의 시술 다이어리',text,url});return}catch(e){if(e.name==='AbortError')return}copy(text+'\n'+url,'복사했어요. 친구에게 붙여 넣어 보내 주세요')},
  back(){S.stack.pop();if(['done','confirm'].includes(S.stack.at(-1)?.s))S.stack=[];S.sheet=null;draw()},
  tab:d=>home(d.k),go:d=>go(d.s,d.k),
