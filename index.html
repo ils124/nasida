@@ -198,6 +198,7 @@ const T={
  tn:{g:'레이저·여드름',name:'레블라이트 토닝',unit:'',next:fixed(null)},
  cl:{g:'레이저·여드름',name:'클라리티',unit:'',next:fixed(null)},
  gn:{g:'레이저·여드름',name:'제네시스',unit:'',next:fixed(null)},
+ ak:{g:'레이저·여드름',name:'아큐레이저',unit:'',next:fixed(null)},
  al:{g:'레이저·여드름',name:'알렉스토닝',unit:'',next:fixed(null)},
  pt:{g:'레이저·여드름',name:'골드PTT',unit:'',next:fixed(null)},
  hr:{g:'레이저·여드름',name:'제모',unit:'',next:fixed(null)},
@@ -250,7 +251,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1219-2ed01';
+const VER='1220-88320';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
