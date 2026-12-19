@@ -7,6 +7,11 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="description" content="받은 시술과 다음 시기를 적어 두는 앱이에요. 기록은 내 휴대폰에만 저장돼요.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="나시다"><meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="나시다 · 나의 시술 다이어리"><meta property="og:description" content="언제 받았는지, 다음은 언제쯤인지 한눈에 봐요. 기록은 내 휴대폰에만 저장돼요.">
+<meta property="og:url" content="https://link.mymeclinic.com/nasida/"><meta property="og:image" content="https://link.mymeclinic.com/nasida/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="나시다, 나의 시술 다이어리">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F5F4F0">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-title" content="나시다">
@@ -241,7 +246,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1219-2f427';
+const VER='1219-15d20';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -688,7 +693,7 @@ const A={
   const v={};let n=0;for(const[k,M]of Object.entries(m))for(const x of M){const mid=x+'-15',date=mid>today()?today():mid;if(D.items.some(i=>i.t===k&&i.date.startsWith(x)))continue;D.items.push({id:uid(),v:v[x]??=uid(),src:'me',t:k,date,ap:1,product:'',amount:'',clinic:''});n++}
   qMark();save();S.cv='y';try{localStorage.setItem('nasida.view','y')}catch{}delete S.gm;home('log');toast(n?`${n}개를 적어 뒀어요`:'이미 적혀 있는 기록이에요')},
  cost(){S.py='';go('cost')},py(d){S.py=String(+(S.py||today().slice(0,4))+ +d.k);draw()},pmore(){S.pm=1;draw()},
- async share(){const url='https://link.mymeclinic.com/nasida/',text='받은 시술과 다음 시기를 적어 두는 앱이에요. 기록은 내 휴대폰에만 저장돼요.';if(navigator.share)try{await navigator.share({title:'나시다 · 나의 시술 다이어리',text,url});return}catch(e){if(e.name==='AbortError')return}copy(text+'\n'+url,'복사했어요. 친구에게 붙여 넣어 보내 주세요')},
+ async share(){const url='https://link.mymeclinic.com/nasida/?f',text='받은 시술과 다음 시기를 적어 두는 앱이에요. 기록은 내 휴대폰에만 저장돼요.';if(navigator.share)try{await navigator.share({title:'나시다 · 나의 시술 다이어리',text,url});return}catch(e){if(e.name==='AbortError')return}copy(text+'\n'+url,'복사했어요. 친구에게 붙여 넣어 보내 주세요')},
  back(){S.stack.pop();if(['done','confirm'].includes(S.stack.at(-1)?.s))S.stack=[];S.sheet=null;draw()},
  tab:d=>home(d.k),go:d=>go(d.s,d.k),
  sheet(d){S.sheet={k:d.k,t:d.t};draw()},close(){S.sheet=null;draw()},
