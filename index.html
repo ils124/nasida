@@ -250,7 +250,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1219-e8c8a';
+const VER='1219-2ed01';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -616,7 +616,7 @@ pass(){const L=passes();if(!L.length)return head('내 금액권')+'<div class="b
  const line=(n,x,b)=>`<div class="led"><span>${n}</span><b>${x}</b><span class="s">${dot(v.date)}</span><span class="s">${b}</span></div>`;
  return (v.cut?line(esc(what)||'시술','−'+won(v.cut),`잔액 ${won(v.bal)}`):!v.buy?line('잔액 확인',won(v.bal),''):'')+(v.buy?line('금액권 구매','+'+won(v.buy),v.cut?'':`잔액 ${won(v.bal)}`):'')+(gap?'<p class="s">이 사이에 QR을 찍지 않은 날이 있을 수 있어요.</p>':'')}).join('')}
  <p class="s">병원 QR로 받은 내용이에요. 정확한 잔액은 데스크에서 확인해 주세요.</p></div>`},
-scan(){if(REAL)return head('QR 찍기')+`<div class="bd"><div class="cam" id="cam"><video id="vid" playsinline muted autoplay aria-label="카메라 화면"></video><p id="camMsg">카메라를 켜는 중이에요</p></div><p class="s">종이의 QR이 네모 안에 들어오게 비춰 주세요.</p><label class="b">사진에서 QR 찾기<input type="file" accept="image/*" id="pic" hidden></label>
+scan(){if(REAL)return head('QR 찍기')+`<div class="bd"><div class="cam" id="cam"><video id="vid" playsinline muted autoplay aria-label="카메라 화면"></video><p id="camMsg">카메라를 켜는 중이에요</p></div><p class="s">종이의 QR이 네모 안에 들어오게 비춰 주세요.</p><button class="b" id="picB">사진에서 QR 찾기</button>
  <div class="lb">복사한 기록이 있나요?</div><button class="b p" data-a="pasteClip">복사한 기록 붙여넣기</button><label class="f">안 되면 여기에 직접 붙여 넣어 주세요<textarea id="paste" data-m="paste">${esc(S.paste)}</textarea></label><button class="b" data-a="paste">이 기록 열기</button></div>`;
  return head('QR 찍기')+`<div class="bd"><div class="cam">${staffOk()?qrSvg(BASE+encode(F)):'<p>직원 화면에서 차팅을 먼저 읽어 주세요.</p>'}</div><p class="s">시험판이라 카메라 대신 직원 화면의 QR을 보여 줘요. 실제 앱에서는 여기서 카메라가 켜져요.</p><button class="b p" data-a="shoot" ${staffOk()?'':'disabled'}>이 QR 찍기</button>
  <div class="lb">문자로 링크를 받았나요?</div><label class="f">받은 링크나 기록 코드를 붙여 넣어 주세요<textarea id="paste" data-m="paste">${esc(S.paste)}</textarea></label><button class="b" data-a="paste">붙여 넣은 기록 열기</button></div>`},
@@ -788,8 +788,13 @@ let ask=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e
 app.addEventListener('click',e=>{if(!e.target.closest('[data-cal]'))return;const t=S.stack.at(-1)?.k;setTimeout(()=>{if(!document.hidden&&!S.sheet&&S.stack.at(-1)?.k===t&&t){S.sheet={k:'cal',t};draw();toast('캘린더가 안 열렸으면 다른 방법을 골라 주세요')}},2500)});
 A.setup=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;draw()};
 app.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;
- if(e.target.id==='rf'){$('#rs').value=await f.text();A.restore();return}
- if(e.target.id==='pic'){toast('사진에서 QR을 찾는 중이에요');try{const b=await createImageBitmap(f),t=await readFrame(b,b.width,b.height,[1500,2200,3000,900]);b.close?.();t?open(decode(t)):toast('사진에서 QR을 못 찾았어요. QR이 화면에 꽉 차게, 흔들리지 않게 다시 찍어 주세요')}catch{toast('사진을 읽지 못했어요')}e.target.value=''}});
+ if(e.target.id==='rf'){$('#rs').value=await f.text();A.restore();return}});
+/* 사진 받는 칸은 화면 밖에 하나만 둠: 기본 카메라에서 돌아올 때 화면을 다시 그려도 사진을 잃지 않게 */
+const pic=document.createElement('input');pic.type='file';pic.accept='image/*';pic.id='pic';pic.tabIndex=-1;pic.setAttribute('aria-hidden','true');pic.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0';document.body.append(pic);
+app.addEventListener('click',e=>{if(e.target.id==='picB')pic.click()});
+const photo=async f=>{try{const b=await createImageBitmap(f);return[b,b.width,b.height]}catch{const u=URL.createObjectURL(f),m=new Image();m.src=u;await m.decode();setTimeout(()=>URL.revokeObjectURL(u),6e4);return[m,m.naturalWidth,m.naturalHeight]}};
+pic.addEventListener('change',async()=>{const f=pic.files?.[0];if(!f)return;toast('사진에서 QR을 찾는 중이에요');
+ try{const[b,w,h]=await photo(f),t=await readFrame(b,w,h,[1500,2200,3000,900]);b.close?.();t?open(decode(t)):toast('사진에서 QR을 못 찾았어요. QR이 화면에 꽉 차게, 흔들리지 않게 다시 찍어 주세요')}catch{toast('사진을 읽지 못했어요. 사진을 저장한 뒤 「사진 보관함」에서 골라 주세요')}pic.value=''});
 /* 카톡·네이버 안에서 열리면 저장 공간이 따로라서 먼저 알려 줌 */
 const here=location.href;
 if(INAPP&&!APP){const b=document.createElement('div');b.className='warn';b.style.cssText='flex:none;position:relative;z-index:2';
