@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>나시다</title>
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="받은 시술과 다음 시기를 적어 두는 앱이에요. 기록은 내 휴대폰에만 저장돼요.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="나시다"><meta property="og:locale" content="ko_KR">
@@ -250,7 +250,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1219-31f7f';
+const VER='1219-e8c8a';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -759,18 +759,25 @@ app.addEventListener('change',e=>{if(e.target.dataset.f==='iv')draw()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)A.close()});
 
 /* ── 실제 휴대폰에서만 쓰는 기능 ── */
-let stream=null,scanT=0,jsqrP=null;
-const loadQr=()=>jsqrP??=new Promise((ok,no)=>{const e=document.createElement('script');e.src='jsQR.js';e.onload=()=>ok(window.jsQR);e.onerror=no;document.head.append(e)});
-const readFrame=async(src,w,h)=>{const k=Math.min(1,900/Math.max(w,h)),c=document.createElement('canvas');c.width=w*k;c.height=h*k;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,c.width,c.height);const q=await loadQr();return q(x.getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data};
+let stream=null,scanT=0,jsqrP=null,zxP=null;
+const addJs=(src,get)=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=()=>ok(get());e.onerror=no;document.head.append(e)});
+const loadQr=()=>jsqrP??=addJs('jsQR.js',()=>window.jsQR).catch(e=>{jsqrP=null;throw e});
+/* 촘촘한 QR도 읽는 판독기(zxing). 못 쓰는 옛 휴대폰은 jsQR로 */
+const loadZx=()=>zxP??=addJs('zxing.js',()=>window.ZXingWASM).then(async z=>{await z.prepareZXingModule({overrides:{locateFile:p=>p.endsWith('.wasm')?'zxing_reader.wasm':p},fireImmediately:true});return z});
+const pixels=(src,w,h,max)=>{const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,c.width,c.height);return x.getImageData(0,0,c.width,c.height)};
+const readFrame=async(src,w,h,sizes=[1300])=>{let z=null;try{z=await loadZx()}catch{}let other='';
+ for(const m of sizes){const d=pixels(src,w,h,m);let L=[];if(z)L=(await z.readBarcodes(d,{formats:['QRCode'],tryHarder:true,maxNumberOfSymbols:4})).filter(x=>x.isValid).map(x=>x.text);else{const t=(await loadQr())(d.data,d.width,d.height)?.data;if(t)L=[t]}
+  const t=L.find(x=>decode(x));if(t)return t;other=other||L[0]||'';if(m>=Math.max(w,h))break}
+ return other};
 function camera(on){
  if(!on){clearTimeout(scanT);stream?.getTracks().forEach(t=>t.stop());stream=null;return}
  const v=$('#vid'),m=$('#camMsg');if(!v)return;
- const say=t=>{m.textContent=t;m.hidden=false;v.hidden=true};
- const run=async()=>{if(!stream){const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false});if($('#vid')!==v){s.getTracks().forEach(t=>t.stop());return}stream=s}
+ const say=t=>{m.style.whiteSpace='pre-line';m.textContent=t;m.hidden=false;v.hidden=true};
+ const run=async()=>{if(!stream){const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:false});if($('#vid')!==v){s.getTracks().forEach(t=>t.stop());return}stream=s}
   v.srcObject=stream;await v.play();m.hidden=true;
   const tick=async()=>{if($('#vid')!==v||!stream)return;try{if(v.videoWidth){const t=await readFrame(v,v.videoWidth,v.videoHeight);if(t){const r=decode(t);if(r){navigator.vibrate?.(60);open(r);return}toast('나시다 QR이 아니에요')}}}catch{}scanT=setTimeout(tick,220)};tick()};
  if(!navigator.mediaDevices?.getUserMedia){say('이 브라우저에서는 카메라를 켤 수 없어요. 아래 「사진에서 QR 찾기」를 써 주세요');return}
- run().catch(e=>say(e.name==='NotAllowedError'?'카메라 사용이 꺼져 있어요. 휴대폰 설정에서 카메라를 허용하거나 「사진에서 QR 찾기」를 써 주세요':'카메라를 켜지 못했어요. 「사진에서 QR 찾기」를 써 주세요'));
+ run().catch(e=>say(e.name==='NotAllowedError'?(IOS?'카메라 사용이 꺼져 있어요.\n나시다를 완전히 닫았다가 다시 열고 「허용」을 눌러 주세요.\n그래도 안 되면 휴대폰 설정 → 앱 → Safari → 카메라를 「허용」으로 바꿔 주세요.':'카메라 사용이 꺼져 있어요. 휴대폰 설정에서 카메라를 허용하거나 「사진에서 QR 찾기」를 써 주세요'):'카메라를 켜지 못했어요. 「사진에서 QR 찾기」를 써 주세요'));
 }
 const give=async(name,type,text)=>{const f=new File([text],name,{type});try{if(APP&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return true}}catch(e){if(e.name==='AbortError')return false}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true};
@@ -782,7 +789,7 @@ app.addEventListener('click',e=>{if(!e.target.closest('[data-cal]'))return;const
 A.setup=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;draw()};
 app.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;
  if(e.target.id==='rf'){$('#rs').value=await f.text();A.restore();return}
- if(e.target.id==='pic'){try{const b=await createImageBitmap(f),t=await readFrame(b,b.width,b.height);t?open(decode(t)):toast('사진에서 QR을 못 찾았어요. QR이 크게 나오게 다시 찍어 주세요')}catch{toast('사진을 읽지 못했어요')}e.target.value=''}});
+ if(e.target.id==='pic'){toast('사진에서 QR을 찾는 중이에요');try{const b=await createImageBitmap(f),t=await readFrame(b,b.width,b.height,[1500,2200,3000,900]);b.close?.();t?open(decode(t)):toast('사진에서 QR을 못 찾았어요. QR이 화면에 꽉 차게, 흔들리지 않게 다시 찍어 주세요')}catch{toast('사진을 읽지 못했어요')}e.target.value=''}});
 /* 카톡·네이버 안에서 열리면 저장 공간이 따로라서 먼저 알려 줌 */
 const here=location.href;
 if(INAPP&&!APP){const b=document.createElement('div');b.className='warn';b.style.cssText='flex:none;position:relative;z-index:2';
