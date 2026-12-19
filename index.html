@@ -179,6 +179,7 @@ const T={
  sb:{g:'보톡스',name:'스킨보톡스',unit:'',noAmt:true,next:fixed(3),video:'https://youtu.be/ecsgF_SGt1U'},
  wb:{g:'보톡스',name:'주름 보톡스',unit:'',noAmt:true,next:fixed(3)},
  mb:{g:'보톡스',name:'근육 보톡스',unit:'',noAmt:true,next:fixed(6)},
+ sl:{g:'보톡스',name:'침샘 보톡스',unit:'',noAmt:true,kw:'침샘 귀밑샘 턱밑샘 이하선 악하선 귀밑',next:fixed(6)},
  xtr:{g:'보톡스',name:'승모근 보톡스',unit:'',noAmt:true,kw:'어깨',next:fixed(6)},
  xca:{g:'보톡스',name:'종아리 보톡스',unit:'',noAmt:true,kw:'다리',next:fixed(6)},
  hy:{g:'보톡스',name:'다한증 보톡스',unit:'',noAmt:true,next:fixed(null)},
@@ -248,7 +249,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1219-504f5';
+const VER='1219-6ce33';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -282,8 +283,8 @@ const pkd=i=>i.t==='qa'&&i.product;
 const pks=i=>T[i.t].multi||T[i.t].pick;
 const pkOn=(i,x)=>String(i.product||'').split(' + ').includes(T[x].name);
 const pkSet=(i,x)=>{const L=pks(i).filter(y=>pkOn(i,y));i.product=((T[i.t].multi||i.used>1)?(L.includes(x)&&L.length>1?L.filter(y=>y!==x):[...new Set([...L,x])]):[x]).map(y=>T[y].name).join(' + ')};
-const BX={wb:'보톡스',mb:'보톡스',sb:'스킨보톡스',hy:'다한증 보톡스'};
-const btx=i=>{if(!BX[i.t]||!i.product||/보톡스/.test(i.product))return null;const b=(i.product.match(/국산|제오민|엘러간/g)||[]).join('·'),a=i.product.replace(/국산|제오민|엘러간/g,'').replace(/[\s·,]+$/,'').trim();return a?{n:(i.t==='mb'&&/^[가-힣]{1,2}$/.test(a)?a:a+' ')+BX[i.t],b}:null};
+const BX={wb:'보톡스',mb:'보톡스',sb:'스킨보톡스',hy:'다한증 보톡스',sl:'침샘 보톡스'};
+const btx=i=>{if(!BX[i.t]||!i.product||/보톡스/.test(i.product))return null;const b=(i.product.match(/국산|제오민|엘러간/g)||[]).join('·'),a=i.product.replace(/국산|제오민|엘러간/g,'').replace(/[\s·,]+$/,'').trim();return a?{n:i.t==='sl'?`침샘 보톡스 (${a})`:(i.t==='mb'&&/^[가-힣]{1,2}$/.test(a)?a:a+' ')+BX[i.t],b}:null};
 const nm=i=>pkd(i)?`실펌X + ${i.product} + 크라이오`:btx(i)?.n||T[i.t].name;
 const amt=i=>[pkd(i)?'':btx(i)?btx(i).b:i.product,i.amount&&!T[i.t].noAmt?i.amount+T[i.t].unit:'',i.n?`${i.total}회 중 ${nth(i)}회`:''].filter(Boolean).join(' · ');
 let tt;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)};
@@ -302,7 +303,7 @@ const reg=d=>{if(d?.custom&&typeof d.custom==='object')for(const[k,n]of Object.e
 const good=d=>d&&reg(d)&&Array.isArray(d.items)&&d.visits&&typeof d.visits==='object'&&d.items.every(i=>i&&Object.hasOwn(T,i.t)&&okDate(String(i.date))&&(!i.next||okDate(String(i.next))));
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch{}
 function planOk(d){const p=d.plan;if(!p)return d;if(typeof p!=='object'||!okDate(String(p.date))||!Array.isArray(p.want)){delete d.plan;return d}d.plan={kind:cut(String(p.kind||'기타'),10),date:p.date,want:['lift','line','jaw','pore','dry','tone'].filter(x=>p.want.includes(x)).slice(0,3)};if(!d.plan.want.length)delete d.plan;return d}
-const fix=d=>{for(const i of d.items){const b=i.t==='mb'&&String(i.product||'').match(/^(승모근?|종아리)(?: (국산|제오민|엘러간))?$/);if(b){i.t=b[1]==='종아리'?'xca':'xtr';i.product=b[2]||''}if(!/^\w{1,20}$/.test(i.id))i.id=uid();for(const f of['n','total','used'])if(i[f]!=null)i[f]=Math.min(99,Math.max(0,+i[f]|0))||undefined;if(i.n&&!i.total)i.total=i.n;if(i.iv&&!ivOk(i.iv))delete i.iv;if(i.ap)i.ap=1;else delete i.ap;const c=Math.round(+i.pay*10)/10;if(c>0&&c<=99999)i.pay=c;else delete i.pay}
+const fix=d=>{for(const i of d.items){const b=i.t==='mb'&&String(i.product||'').match(/^(승모근?|종아리|침샘)(?: (국산|제오민|엘러간))?$/);if(b){i.t=b[1]==='종아리'?'xca':b[1]==='침샘'?'sl':'xtr';i.product=b[2]||''}if(!/^\w{1,20}$/.test(i.id))i.id=uid();for(const f of['n','total','used'])if(i[f]!=null)i[f]=Math.min(99,Math.max(0,+i[f]|0))||undefined;if(i.n&&!i.total)i.total=i.n;if(i.iv&&!ivOk(i.iv))delete i.iv;if(i.ap)i.ap=1;else delete i.ap;const c=Math.round(+i.pay*10)/10;if(c>0&&c<=99999)i.pay=c;else delete i.pay}
  for(const k of['a','b'])if(d.visits[k]&&!d.visits[k].w)delete d.visits[k];
  for(const[k,v]of Object.entries(d.visits)){if(!v||typeof v!=='object'){delete d.visits[k];continue}const x=d.items.filter(i=>i.v===k);for(const f of['cut','bal','buy'])v[f]=v.w||!v[f]?num(v[f]):num(Math.round(Number(v[f])*1e4)||0);v.w=1;v.ts=(Array.isArray(v.ts)?v.ts:x.map(i=>i.t)).filter(t=>Object.hasOwn(T,t));if(!okDate(String(v.date)))v.date=x[0]?.date}
  const p=passSample();for(const k of['b','a'])if(!d.visits[k]&&d.items.some(i=>i.v===k))d.visits={[k]:p[k],...d.visits};return planOk(d)};
@@ -476,7 +477,7 @@ return{T,C,REC,DT,pick}})();
 /*FD-END*/
 const FSAFE={preg:'임신 · 수유 중이에요',kel:'켈로이드 체질이에요',inf:'시술 부위에 상처나 염증이 있어요',med:'피 묽게 하는 약 · 먹는 여드름약을 먹고 있어요',dev:'심장박동기 등 몸에 넣은 기기가 있어요',ill:'치료 중인 질환이 있어요'};
 /* 최근 3개월 기록 → 점수표의 시술 계열 */
-const FC={ul:'hifu',eu:'hifu',sh:'hifu',es:'hifu',vn:'rf',ev:'rf',ti:'ti',sb:'bt',wb:'bt',mb:'bt',hy:'bt',rh:'bo',rj:'bo',jv:'bo',js:'bo',rt:'bo',go:'bo',be:'bo',ra:'bo',xth:'rf',xde:'rf',xol:'rf',xte:'rf',xxe:'rf',xup:'hifu',xsw:'hifu',xtc:'hifu',xli:'hifu',xtr:'bt',xca:'bt',xlp:'bt',xsc:'bo',xel:'bo',xod:'bo',xpr:'bo',xsv:'bo',xwa:'bo',xch:'bo',xyn:'bo',xec:'bo',ql:'bo',fl:'fi',sf:'sx',qa:'sx',qb:'sx',qc:'sx',qd:'sx',mx:'sx'};
+const FC={ul:'hifu',eu:'hifu',sh:'hifu',es:'hifu',vn:'rf',ev:'rf',ti:'ti',sb:'bt',wb:'bt',mb:'bt',sl:'bt',hy:'bt',rh:'bo',rj:'bo',jv:'bo',js:'bo',rt:'bo',go:'bo',be:'bo',ra:'bo',xth:'rf',xde:'rf',xol:'rf',xte:'rf',xxe:'rf',xup:'hifu',xsw:'hifu',xtc:'hifu',xli:'hifu',xtr:'bt',xca:'bt',xlp:'bt',xsc:'bo',xel:'bo',xod:'bo',xpr:'bo',xsv:'bo',xwa:'bo',xch:'bo',xyn:'bo',xec:'bo',ql:'bo',fl:'fi',sf:'sx',qa:'sx',qb:'sx',qc:'sx',qd:'sx',mx:'sx'};
 const fRec=()=>[...new Set(D.items.filter(i=>diff(i.date)>=-92).flatMap(i=>[FC[i.t],/실펌X/.test(i.product||'')?'sx':'',i.t==='mx'?'bo':'']).filter(Boolean))];
 const fNew=()=>({step:0,c:[],d:null,p:null,w:null,k:null,x:null});
 const fb=(q,v,l,s,on)=>`<button data-a="fq" data-q="${q}" data-k="${v}" aria-pressed="${!!on}">${l}${s?`<small>${s}</small>`:''}</button>`;
@@ -528,7 +529,7 @@ const mkPlan=({date,want})=>{const n=diff(date),out=[],ok=[],no=[],B=k=>shift(da
  return{n,out,ok,no}};
 const planTxt=()=>{const p=D.plan,R=mkPlan(p);return[`[나시다 디데이 플랜] ${p.kind} ${dot(p.date)} (D-${R.n})`,...R.out.map(o=>`- ${o.name}: ${o.span?`${md(o.span[0])}부터 ${md(o.span[1])}까지`:o.ds.map(md).join(', ')}쯤`),...R.ok.map(x=>`- ${x[0]}: 이미 받는 중`),'상담용 예시 일정이에요. 이대로 괜찮은지 상담받고 싶어요.'].join('\n')};
 /* 처음에 한꺼번에 적기: 자주 받는 시술 [id, 짧은 이름] */
-const QL=[['리프팅',[['ul'],['vn'],['xth'],['sh'],['xin'],['ti'],['xol'],['xtu','튠페이스'],['th','실리프팅']]],['보톡스',[['wb','주름 보톡스'],['mb','턱 보톡스'],['sb','스킨보톡스'],['xtr'],['xca']]],['스킨부스터 · 필러',[['rj','리쥬란'],['js','쥬베룩'],['xsc'],['xsv'],['xwa'],['ex','엑소좀'],['fl','필러']]],['레이저 · 관리',[['tn','레이저 토닝'],['xpi','피코 레이저'],['sf','실펌X'],['xpo','포텐자'],['xex','엑셀V'],['hr','제모'],['sp','점 제거'],['aq','아쿠아필'],['xsk','피부관리']]]];
+const QL=[['리프팅',[['ul'],['vn'],['xth'],['sh'],['xin'],['ti'],['xol'],['xtu','튠페이스'],['th','실리프팅']]],['보톡스',[['wb','주름 보톡스'],['mb','턱 보톡스'],['sb','스킨보톡스'],['sl'],['xtr'],['xca']]],['스킨부스터 · 필러',[['rj','리쥬란'],['js','쥬베룩'],['xsc'],['xsv'],['xwa'],['ex','엑소좀'],['fl','필러']]],['레이저 · 관리',[['tn','레이저 토닝'],['xpi','피코 레이저'],['sf','실펌X'],['xpo','포텐자'],['xex','엑셀V'],['hr','제모'],['sp','점 제거'],['aq','아쿠아필'],['xsk','피부관리']]]];
 const qName=k=>QL.flatMap(x=>x[1]).find(x=>x[0]===k)?.[1]||T[k].name;
 const qSeen=()=>{try{return !!localStorage.getItem('nasida.q')}catch{return true}},qMark=()=>{try{localStorage.setItem('nasida.q','1')}catch{}};
 /* 첫 QR 기록 뒤에만 살짝 물어봄 */
