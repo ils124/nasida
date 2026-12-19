@@ -250,7 +250,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1219-9d4b6';
+const VER='1219-31f7f';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -318,14 +318,21 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{toast('이
    자주 쓰는 말은 한 글자(제어 문자)로 줄여 QR을 성기게 만듦. DIC 순서를 바꾸면 예전 QR을 못 읽으니 바꾸지 말 것 */
 const DIC=['제오민','국산','엘러간','얼굴전체','자갈턱','이마','눈가','미간','턱라인','레블라이트 토닝','클라리티','리쥬란HB플러스','리쥬란','리투오','고우리','실펌X','골드PTT','아쿠아필','제네시스','LDM 24분','LDM','소노케어','크라이오','비타민','벨로테로','쥬비덤','팔자','앞볼','목','턱'].map((w,k)=>[w,String.fromCharCode(k<9?k+1:k+2)]);
 const clean=(v,n)=>cut(v,n).replace(/[|,;\x00-\x1f]/g,' ').trim();
-const encode=s=>{const it=s.items.map(i=>[i.t,clean(i.product,40),T[i.t].noAmt?'':clean(i.amount,8),...(i.n||i.note?[i.n||'',i.n?i.total:'',i.used>1?i.used:'',clean(i.note,10)]:[])].join(',').replace(/,+$/,'')).join(';');
+const itStr=s=>s.items.map(i=>[i.t,clean(i.product,40),T[i.t].noAmt?'':clean(i.amount,8),...(i.n||i.note?[i.n||'',i.n?i.total:'',i.used>1?i.used:'',clean(i.note,10)]:[])].join(',').replace(/,+$/,'')).join(';');
+const DIC5=[[' + ','`'],['쥬베룩 스킨','^'],['엑소좀','~']];
+const encode=s=>{if(s.all)return encAll(s);const it=itStr(s);
  let x=[s.r,Math.round((day(s.date)-day('1970-01-01'))/864e5).toString(36),it,num(s.cut),num(s.bal),num(s.buy)].join('|').replace(/\|+$/,'');
  for(const[w,c]of DIC)x=x.replaceAll(w,c);return '4'+b64.enc(x)};
+/* 형식 5: 지난 기록 여러 날. 줄마다 하루(날짜|시술…). 방문 번호는 앞 번호 + 순서 */
+const encAll=s=>{let x=[s.r,...s.all.map(v=>[Math.round((day(v.date)-day('1970-01-01'))/864e5).toString(36),itStr(v)].join('|'))].join('\n');for(const[w,c]of[...DIC5,...DIC])x=x.replaceAll(w,c);return '5'+b64.enc(x)};
+const itArr=t=>{const L=t.split(';');if(L.length>20)throw 0;return L.map(y=>{const z=y.split(',');if(!Object.hasOwn(T,z[0])||T[z[0]].ext)throw 0;const n=+z[3]|0,u=+z[5]|0;return{t:z[0],product:cut(z[1],40),amount:cut(z[2],8),...(n>0?{n,total:Math.max(n,+z[4]|0),...(u>1&&u<=n?{used:u}:{})}:{}),...(z[6]?{note:cut(z[6],10)}:{})}})};
+const decAll=c=>{let x=b64.dec(c);for(const[w,k]of[...DIC,...DIC5])x=x.replaceAll(k,w);const[r0,...V]=x.split('\n'),r1=cut(r0,8);if(!r1||!V.length||V.length>80)return null;
+ const all=V.map((l,k)=>{const a=l.split('|'),date=shift('1970-01-01',parseInt(a[0],36));if(!okDate(date)||date<'2000-01-01'||date>'2100-01-01'||!a[1])throw 0;return{r:r1+'_'+k,date,items:itArr(a[1])}}),z=all.reduce((a,b)=>b.date>a.date?b:a);return{r:r1,all,date:z.date,items:z.items,cut:'',bal:'',buy:''}};
 const decode=txt=>{try{
+ const m5=String(txt).trim().match(/(?:#|^)5([A-Za-z0-9_-]{12,2900})(?:\s|$)/);if(m5)return decAll(m5[1]);
  const c=String(txt).trim().match(/(?:#|^)4([A-Za-z0-9_-]{12,1500})(?:\s|$)/)?.[1];let x=b64.dec(c);for(const[w,k]of DIC)x=x.replaceAll(k,w);
  const a=x.split('|'),date=shift('1970-01-01',parseInt(a[1],36));if(!okDate(date)||date<'2020-01-01'||date>'2100-01-01'||!a[2])return null;
- const L=a[2].split(';');if(L.length>20)return null;
- const items=L.map(y=>{const z=y.split(',');if(!Object.hasOwn(T,z[0])||T[z[0]].ext)throw 0;const n=+z[3]|0,u=+z[5]|0;return{t:z[0],product:cut(z[1],40),amount:cut(z[2],8),...(n>0?{n,total:Math.max(n,+z[4]|0),...(u>1&&u<=n?{used:u}:{})}:{}),...(z[6]?{note:cut(z[6],10)}:{})}});
+ const items=itArr(a[2]);
  return{r:cut(a[0],12),date,items,cut:num(a[3]),bal:num(a[4]),buy:num(a[5])}}catch{return null}};
 
 /* ── 다음 시기 ── */
@@ -613,7 +620,7 @@ scan(){if(REAL)return head('QR 찍기')+`<div class="bd"><div class="cam" id="ca
  <div class="lb">복사한 기록이 있나요?</div><button class="b p" data-a="pasteClip">복사한 기록 붙여넣기</button><label class="f">안 되면 여기에 직접 붙여 넣어 주세요<textarea id="paste" data-m="paste">${esc(S.paste)}</textarea></label><button class="b" data-a="paste">이 기록 열기</button></div>`;
  return head('QR 찍기')+`<div class="bd"><div class="cam">${staffOk()?qrSvg(BASE+encode(F)):'<p>직원 화면에서 차팅을 먼저 읽어 주세요.</p>'}</div><p class="s">시험판이라 카메라 대신 직원 화면의 QR을 보여 줘요. 실제 앱에서는 여기서 카메라가 켜져요.</p><button class="b p" data-a="shoot" ${staffOk()?'':'disabled'}>이 QR 찍기</button>
  <div class="lb">문자로 링크를 받았나요?</div><label class="f">받은 링크나 기록 코드를 붙여 넣어 주세요<textarea id="paste" data-m="paste">${esc(S.paste)}</textarea></label><button class="b" data-a="paste">붙여 넣은 기록 열기</button></div>`},
-confirm(){const r=S.in;if(!r)return head('불러온 기록')+'<div class="bd"><div class="card">불러온 기록이 없어요.</div></div>';const{dup,re,other}=seen(r);
+confirm(){const r=S.in;if(!r)return head('불러온 기록')+'<div class="bd"><div class="card">불러온 기록이 없어요.</div></div>';const{dup,re,other}=seen(r);if(r.all)return allBox(r,dup);
  return head('QR로 불러온 기록')+`<div class="bd">${dup?'<div class="warn">이미 추가한 기록이에요. 두 번 저장되지 않아요.</div>':re?'<div class="warn">아까 찍은 기록이 병원에서 바뀌었어요. 새 내용으로 바꿔 저장해요.</div>':other?`<div class="warn">${dot(r.date)} 기록이 이미 있어요. 다시 프린트한 종이라면 「바꾸기」를 눌러 주세요.</div>`:''}<div class="card"><div class="row"><div><span class="s">${dot(r.date)} (${'일월화수목금토'[day(r.date).getDay()]})</span><div class="big">마이미의원</div></div><span class="d ko">병원 QR</span></div>${r.items.map(i=>`<div><b>${esc(nm(i))}</b> ${amtH(i)}</div>`).join('')}${r.buy?`<div class="row"><b>금액권 구매</b><span>+${won(r.buy)}</span></div>`:''}${r.cut?`<div class="row"><b>금액권 차감</b><span>−${won(r.cut)}</span></div>`:''}${r.bal?`<div class="row"><b>금액권 잔액</b><span>${won(r.bal)}</span></div>`:''}</div>
  <div class="card"><b>다음 시기</b>${r.items.map(i=>{const at=nextOf({...i,date:r.date});return `<div class="row"><span>${esc(nm(i))}${at&&i.n&&i.n<i.total?` ${i.n+1}회차`:''}</span><b>${at?about(at):i.n&&i.n<i.total?`${i.total-i.n}회 남음`:isL(i.t)?'병원에서 안내':'병원에 확인'}</b></div>`}).join('')}</div>
  <label class="f">메모 (선택)<input id="memo" data-m="memo" maxlength="80" placeholder="예: 붓기 거의 없음" value="${esc(S.memo)}"></label></div>
@@ -621,7 +628,7 @@ confirm(){const r=S.in;if(!r)return head('불러온 기록')+'<div class="bd"><d
 done(){const r=S.in,N=r.items.map(i=>({i,at:nextOf({...i,date:r.date,...(of(i.t)[0]?.iv?{iv:of(i.t)[0].iv}:{})})})).filter(x=>x.at&&x.at>=today()),GP=gaps(r),EXT=`${GP.map(g=>`<div class="nb"><b>${esc(nm(g.i))} ${g.L.join('·')}회차 기록이 비어 있어요</b><span class="s">QR을 안 찍은 날이 있으면 날짜만 적어 두세요. 안 적어도 남은 횟수는 맞아요.</span><button class="b" data-a="fill" data-k="${g.t}" data-n="${g.L[0]}" data-tot="${g.total}">${g.L[0]}회차 적기</button></div>`).join('')}${N.length?`<div class="lb">다음 시기</div><div class="hl">${N.map(({i,at})=>`<button data-a="go" data-s="detail" data-k="${i.t}"><span><b>${esc(nm(i))}</b><small>${about(at)}</small></span><em>캘린더에 넣기 ›</em></button>`).join('')}</div>`:''}`;if(REAL&&APP)return head('저장했어요')+`<div class="bd"><div class="card"><b class="big">오늘 받은 시술이 저장됐어요</b>${r.items.map(i=>`<span><span class="tt">${esc(nm(i))}</span> ${amtH(i)}</span>`).join('')}</div>${EXT}</div><div class="ft"><button class="b p" data-a="tab" data-k="home">내 기록 보기</button></div>`;return head('저장했어요')+`<div class="bd"><div class="card"><b class="big">오늘 받은 시술이 저장됐어요</b>${r.items.map(i=>`<span><span class="tt">${esc(nm(i))}</span> ${amtH(i)}</span>`).join('')}</div>${EXT}${S.os==='ios'||S.ib||new Set(D.items.map(i=>i.v)).size<2?installBox(r):'<button class="b" data-a="ib">홈 화면에 나시다 두는 방법</button>'}</div><div class="ft"><button class="b p" data-a="tab" data-k="home">내 기록 보기</button></div>`},
 install(){return head('홈 화면에 추가하기')+`<div class="bd"><p>한 번만 하면 다음부터 앱처럼 바로 열려요.</p>${installBox(null)}</div>`},
 start(){const r=S.in,ios=S.os==='ios',SHARE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" style="vertical-align:-5px" aria-label="공유 버튼 모양"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M7 10.5H5.5V21h13V10.5H17"/></svg>';
- return `<div class="hd"><h2 class="logo">${LOGO}나시다<small>나의 시술 다이어리</small></h2></div><div class="bd"><div class="next"><span>처음 한 번만 해 주세요</span><strong>홈 화면에<br>나시다 만들기</strong><span class="s">${r?(ios?'오늘 받은 시술 기록도 함께 옮겨져요':'오늘 받은 시술 기록은 저장했어요'):'받은 시술과 다음 시기를 휴대폰에서 바로 볼 수 있어요'}</span></div>
+ return `<div class="hd"><h2 class="logo">${LOGO}나시다<small>나의 시술 다이어리</small></h2></div><div class="bd"><div class="next"><span>처음 한 번만 해 주세요</span><strong>홈 화면에<br>나시다 만들기</strong><span class="s">${r?(r.all?(ios?`지난 기록 ${r.all.length}번도 함께 옮겨져요`:`지난 기록 ${r.all.length}번은 저장했어요`):ios?'오늘 받은 시술 기록도 함께 옮겨져요':'오늘 받은 시술 기록은 저장했어요'):'받은 시술과 다음 시기를 휴대폰에서 바로 볼 수 있어요'}</span></div>
  ${r?`<div class="card"><span class="s">${dot(r.date)} · 마이미의원</span>${r.items.map(i=>`<span><b>${esc(nm(i))}</b> ${amtH(i)}</span>`).join('')}</div>`:''}
  <div class="card" style="gap:18px">${ios?steps([`화면의 <b>공유 버튼</b> ${SHARE} 을 눌러요<br><span class="s">안 보이면 주소창 왼쪽의 ${MENU} 을 누르고 <b>공유</b>를 눌러 주세요</span>`,'목록을 위로 올려 <b>홈 화면에 추가</b>를 눌러요<br><span class="s">안 보이면 「더 보기」를 눌러 주세요</span>','오른쪽 위 <b>추가</b>를 눌러요',`홈 화면에 생긴 <img src="icon-180.png" alt="나시다 아이콘" width="30" height="30" style="vertical-align:-9px;border-radius:7px"> 을 열어요`]):ask?'<button class="b p" data-a="setup">홈 화면에 설치하기</button>':/SamsungBrowser/.test(navigator.userAgent)?steps(['아래쪽 <b>☰</b> 를 눌러요','<b>현재 페이지 추가</b>를 눌러요','<b>홈 화면</b>을 고르고 <b>추가</b>를 눌러요']):steps(['오른쪽 위 <b>⋮</b> 를 눌러요','<b>홈 화면에 추가</b>를 눌러요','<b>설치</b>를 누르면 끝이에요'])}</div>
  ${ios?'<p class="s">이미 만드셨나요? 홈 화면의 나시다를 열고 「QR 찍기」로 종이를 찍어 주세요.</p>':''}
@@ -683,9 +690,12 @@ const draw=()=>{const top=S.stack.at(-1),id=top?top.s+(top.k||''):S.tab,y=app.qu
  if(id===last)app.querySelector('.bd').scrollTop=y;last=id;gAt();if(REAL)camera(top?.s==='scan'&&!S.sheet);if(S.sheet)app.querySelector('.sheet button,.sheet input,.sheet textarea,.sheet a')?.focus({preventScroll:true})};
 const go=(s,k)=>{S.stack.push({s,k});S.sheet=null;draw()};
 const home=t=>{S.tab=t;S.stack=[];S.sheet=null;draw()};
-const seen=r=>{const had=D.visits[r.r],live=D.items.some(i=>i.v===r.r),same=had&&(!had.code||had.code===encode(r));
+const allBox=(r,dup)=>{const V=[...r.all].sort((a,b)=>b.date.localeCompare(a.date)),k=r.all.length-newDays(r).length;return head('지난 기록 불러오기')+`<div class="bd">${dup?'<div class="warn">이미 추가한 기록이에요. 두 번 저장되지 않아요.</div>':k?`<div class="warn">이미 있는 날짜 ${k}번은 그대로 두고, 없는 날짜만 넣어요.</div>`:''}<div class="card"><div class="row"><div><span class="s">${dot(V.at(-1).date)} ~ ${dot(V[0].date)}</span><div class="big">마이미의원 지난 기록 ${V.length}번</div></div><span class="d ko">병원 QR</span></div></div>${V.map(v=>`<div class="card"><span class="s">${dot(v.date)}</span>${v.items.map(i=>`<div><b>${esc(nm(i))}</b> ${amtH(i)}</div>`).join('')}</div>`).join('')}</div><div class="ft col"><button class="b p" data-a="add" ${dup?'disabled':''}>한 번에 추가하기</button><span class="s" style="text-align:center">이 기록은 내 휴대폰에만 저장돼요</span></div>`};
+const seen=r=>{if(r.all)return{dup:!newDays(r).length,re:false,other:undefined};const had=D.visits[r.r],live=D.items.some(i=>i.v===r.r),same=had&&(!had.code||had.code===encode(r));
  const other=had&&live?null:D.items.find(i=>i.v!==r.r&&i.src==='qr'&&i.date===r.date)?.v;
  return{dup:!!(same&&live),re:!!(had&&live&&!same),other}};
+/* 이미 있는 날짜는 건드리지 않음 */
+const newDays=r=>{const h=new Set(D.items.filter(i=>i.src==='qr').map(i=>i.date));return r.all.filter(v=>!h.has(v.date))};
 const open=r=>{if(!r){toast('나시다 기록이 아니에요. 링크를 끝까지 복사했는지 봐 주세요');return}S.in=r;S.memo='';if(!S.stack.length||S.stack.at(-1).s!=='confirm')S.stack.push({s:'confirm'});S.sheet=null;draw()};
 const fTop=()=>{draw();const b=app.querySelector('.bd');if(b)b.scrollTop=0};
 const fTog=(L,v)=>{L=L||[];return v===''?[]:L.includes(v)?(L.length>1?L.filter(x=>x!==v):null):[...L,v]};
@@ -710,7 +720,9 @@ const A={
  sheet(d){S.sheet={k:d.k,t:d.t};draw()},close(){S.sheet=null;draw()},
  shoot:()=>open(decode(BASE+encode(F))),
  paste:()=>open(decode(S.paste)),
- add(d){const r=S.in,q=seen(r);if(q.dup){toast('이미 추가한 기록이에요');return}if(d.k==='rep'&&q.other){D.items=D.items.filter(i=>i.v!==q.other);delete D.visits[q.other]}D.items=D.items.filter(i=>i.v!==r.r);
+ add(d){const r=S.in,q=seen(r);if(q.dup){toast('이미 추가한 기록이에요');return}
+  if(r.all){const L=newDays(r);for(const v of L){for(const i of v.items)D.items.push({...i,id:uid(),v:v.r,date:v.date,clinic:'마이미의원',src:'qr'});D.visits[v.r]={w:1,code:encode({...v,cut:'',bal:'',buy:''}),date:v.date,ts:[...new Set(v.items.map(i=>i.t))],memo:'',cut:'',bal:'',buy:''}}save();S.paste='';S.stack=[];home('log');toast(`지난 기록 ${L.length}번을 넣었어요`);return}
+  if(d.k==='rep'&&q.other){D.items=D.items.filter(i=>i.v!==q.other);delete D.visits[q.other]}D.items=D.items.filter(i=>i.v!==r.r);
   for(const i of r.items){const iv=of(i.t)[0]?.iv;D.items.push({...i,id:uid(),v:r.r,date:r.date,clinic:'마이미의원',src:'qr',...(iv?{iv}:{})})}
   D.visits[r.r]={w:1,code:encode(r),date:r.date,ts:[...new Set(r.items.map(i=>i.t))],memo:cut(S.memo,80),cut:r.cut,bal:r.bal,buy:r.buy};save();S.paste='';S.stack=[{s:'done'}];draw()},
  os(d){S.os=d.k;draw()},care(d){S.care[d.t]=d.k;draw()},
