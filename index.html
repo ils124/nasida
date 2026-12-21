@@ -252,7 +252,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1221-53193';
+const VER='1221-24e57';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -535,8 +535,8 @@ const mkPlan=({date,want})=>{const n=diff(date),out=[],ok=[],no=[],B=k=>shift(da
   /* 고민마다 후보: 남은 날짜 안에 다 받을 수 있는 것부터 */
   const fits=x=>{const[,,l,M,g,,m]=PR[x];if(from>B(l))return false;return M<=1||Math.floor((day(B(l))-day(from))/864e5/g)+1>=(m||M)},CA={vol:['jv','ra','fl'],dry:['rh','go','rt'],eye:['eu','ev']};
   if(CA[w]){const L=CA[w].filter(fits);k=L[0]||CA[w][0];if(L[1])sub=`${PR[L[1]][0]}도 상담 때 같이 볼 수 있어요`}
-  if(w==='eye')sub=(sub?sub+'. ':'')+'눈밑 다크써클엔 리쥬란HB도 같이 볼 수 있어요';if(w==='body')sub='종아리 보톡스도 상담 때 같이 볼 수 있어요';
-  if(w==='lift'&&fits('ra'))sub=(sub?sub+'. ':'')+'탄력, 잔주름에는 레디어스도 같이 볼 수 있어요';
+  if(w==='eye')sub=(sub?sub+'. ':'')+'눈밑 다크써클엔 리쥬란HB도 같이 볼 수 있어요';if(w==='body')sub='종아리 보톡스, 바디 제모도 상담 때 같이 볼 수 있어요';const AD={skin:'목주름은 목주름 스킨보톡스도 같이 볼 수 있어요',vol:'입술은 입술 필러도 같이 볼 수 있어요'};if(AD[w])sub=(sub?sub+'. ':'')+AD[w];
+  if(w==='lift')sub=(sub?sub+'. ':'')+(fits('ra')?'슈링크, 레디어스도 같이 볼 수 있어요':'슈링크도 같이 볼 수 있어요');
   const[nn,id,la,N,gap,why,mn]=PR[k];name=name||nn;
   if(from>B(la)){if(A&&A.at>today())ok.push([nm(A.i),`${A.i.ap?ym(A.i.date):md(A.i.date)}에 받으셔서 다음은 ${abt(A.i,A.at)}이에요. 이번 행사 전엔 더 안 받으셔도 돼요.`]);else no.push([name,`늦어도 ${la}일 전엔 받아야 하는데 ${n}일 남았어요. 행사 끝나고 받으시는 게 나아요.`]);continue}
   if(['tn','qh','pt'].includes(k)&&from>B(14)){no.push([name,`처음 받으시는 거면 행사 2주 전부터는 피하는 게 좋아요. ${n}일 남아서 행사 끝나고 받으시는 게 나아요.`]);continue}
@@ -547,7 +547,7 @@ const mkPlan=({date,want})=>{const n=diff(date),out=[],ok=[],no=[],B=k=>shift(da
  /* 가까운 날 받는 1회 시술은 한 번 방문으로 묶음: 각자 받을 수 있는 기간 안에서만 옮김 */
  {const AN=[...new Set(out.filter(o=>o.ds&&o.ds.length>1).flatMap(o=>o.ds))];for(const o of out.filter(o=>o.ds&&o.ds.length===1).sort((a,b)=>a.ds[0].localeCompare(b.ds[0]))){const d=o.ds[0],c=AN.filter(x=>x!==d&&Math.abs(day(x)-day(d))<=7*864e5&&x>=o.lo&&x<=o.hi).sort((a,b)=>Math.abs(day(a)-day(d))-Math.abs(day(b)-day(d)))[0];if(c)o.ds=[c];AN.push(o.ds[0])}}
  /* 같이 안내한 시술이 이미 일정에 있으면 안내에서 뺌 */
- for(const o of out)if(o.sub){const nm2=out.filter(x=>x!==o).map(x=>x.name);o.sub=o.sub.split('. ').filter(t=>!nm2.some(x=>t.startsWith(x)||t.includes(x+'도'))).join('. ')}
+ for(const o of out)if(o.sub){const nm2=out.filter(x=>x!==o).map(x=>x.name);o.sub=o.sub.replace('슈링크, 레디어스도',nm2.includes('레디어스')?'슈링크도':'슈링크, 레디어스도').split('. ').filter(t=>!nm2.some(x=>t.startsWith(x)||t.includes(x+'도'))).join('. ')}
  if(n>=PR.cr[2]){const d=[B(PR.cr[1]),today()].sort().pop();out.push({w:'care',name:PR.cr[0],why:PR.cr[5],sub:'LDM · 크라이오 같은 관리',ds:[d],N:1})}
  return{n,out,ok,no}};
 const planTxt=()=>{const p=D.plan,R=mkPlan(p);return[`[나시다 디데이 플랜] ${p.kind} ${dot(p.date)} (D-${R.n})`,...R.out.map(o=>`- ${o.name}: ${o.span?`${md(o.span[0])}부터 ${md(o.span[1])}까지`:o.ds.map(md).join(', ')}쯤`),...R.ok.map(x=>`- ${x[0]}: 이미 받는 중`),'상담용 예시 일정이에요. 이대로 괜찮은지 상담받고 싶어요.'].join('\n')};
