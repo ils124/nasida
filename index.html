@@ -170,12 +170,12 @@ const inc=m=>(n,t)=>n&&n<t?m:null;                    // 회차가 있을 때만
 const fixed=m=>()=>m;
 const T={
  vn:{g:'리프팅',name:'볼뉴머',unit:'샷',next:fixed(6),care:{'오늘':[['기억해요','약간 붉은 기는 대부분 돌아갈 때쯤 가라앉아요'],['피해요','찬 팩이나 얼음으로 열을 빼지 않아요']],'3일':[['해요','미온수로 세안하고 보습해요'],['해요','선크림을 2~3시간마다 덧발라요']],'3~4주':[['기억해요','효과는 3~4주 지나며 서서히 나타나요']]}},
- ev:{g:'리프팅',name:'아이 볼뉴머',unit:'샷',next:fixed(null)},
+ ev:{g:'리프팅',name:'아이 볼뉴머',unit:'샷',next:fixed(6)},
  ul:{g:'리프팅',name:'울쎄라',unit:'샷',next:fixed(8)},
- eu:{g:'리프팅',name:'아이 울쎄라',unit:'샷',next:fixed(null)},
+ eu:{g:'리프팅',name:'아이 울쎄라',unit:'샷',next:fixed(8)},
  ti:{g:'리프팅',name:'티타늄',unit:'kJ',next:course(6),course:1,video:'https://youtu.be/EjVpx0U0i_Q'},
  sh:{g:'리프팅',name:'슈링크',unit:'샷',next:course(3),course:1},
- es:{g:'리프팅',name:'아이 슈링크',unit:'샷',next:fixed(null)},
+ es:{g:'리프팅',name:'아이 슈링크',unit:'샷',next:course(3)},
  th:{g:'리프팅',name:'민트실',unit:'줄',next:fixed(null)},
  sb:{g:'보톡스',name:'스킨보톡스',unit:'',noAmt:true,next:fixed(3),video:'https://youtu.be/ecsgF_SGt1U'},
  wb:{g:'보톡스',name:'주름 보톡스',unit:'',noAmt:true,next:fixed(3)},
@@ -186,10 +186,10 @@ const T={
  hy:{g:'보톡스',name:'다한증 보톡스',unit:'',noAmt:true,next:fixed(null)},
  rh:{g:'스킨부스터',name:'리쥬란HB플러스',unit:'cc',next:inc(1)},
  rj:{g:'스킨부스터',name:'리쥬란',unit:'cc',next:inc(1)},
- jv:{g:'스킨부스터',name:'쥬베룩 볼륨',unit:'cc',next:course(null),course:1},
- js:{g:'스킨부스터',name:'쥬베룩 스킨',unit:'cc',next:fixed(null)},
+ jv:{g:'스킨부스터',name:'쥬베룩 볼륨',unit:'cc',next:course(8),course:1},
+ js:{g:'스킨부스터',name:'쥬베룩 스킨',unit:'cc',next:course(8)},
  rt:{g:'스킨부스터',name:'리투오',unit:'병',next:inc(1)},
- go:{g:'스킨부스터',name:'고우리',unit:'병',next:fixed(null)},
+ go:{g:'스킨부스터',name:'고우리',unit:'병',next:(n,t,i)=>(n||1)<(t||3)?(/캐뉼/.test(i?.product||'')?2:1):8},
  be:{g:'스킨부스터',name:'벨로테로 리바이브',unit:'cc',next:fixed(null)},
  ra:{g:'스킨부스터',name:'레디어스',unit:'실린지',next:fixed(null)},
  ex:{g:'스킨부스터',name:'엑소좀',unit:'cc',next:fixed(null)},
@@ -251,7 +251,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1221-0ef41';
+const VER='1221-de69f';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -342,7 +342,7 @@ const isL=t=>T[t].g==='레이저·여드름'||[...(T[t].base||[]),...(T[t].pick|
 const LT='다음 시기는 병원에서 안내해 드려요';
 /* 주기: 숫자·'m6'=개월, 'w2'=주, '0'=안 정함. i.iv는 손님이 고른 주기(없으면 기본) */
 const ivName=v=>v===null||v===undefined||v===''||v==='0'?'':v[0]==='w'?v.slice(1)+'주':(m=>({12:'1년',18:'1년 반',24:'2년'})[m]||m+'개월')(+String(v).replace('m',''));
-const ivOf=i=>i.iv?i.iv==='0'?null:i.iv:T[i.t].next(i.n,i.total);
+const ivOf=i=>i.iv?i.iv==='0'?null:i.iv:T[i.t].next(i.n,i.total,i);
 const ivAdd=(d,v)=>typeof v==='number'?addM(d,v):v[0]==='w'?shift(d,7*+v.slice(1)):addM(d,+v.slice(1));
 const ivHint=t=>{const a=ivName(T[t].next(1,3)),b=ivName(T[t].next(3,3));return a&&a===b?`보통 ${a}마다`:a&&b?`회차 중 ${a}, 끝나면 ${b}`:a?`회차 중 ${a} 간격`:isL(t)?'회차와 피부에 따라 달라요':'주기는 직접 골라 주세요'};
 const nextOf=i=>{if(i.rt&&!i.next){const o=D.items.filter(x=>x.t===i.t&&!x.rt&&x.date<=i.date).sort((a,b)=>b.date.localeCompare(a.date))[0];return o?nextOf(o):null}if(i.next)return i.next;const v=ivOf(i);return v?ivAdd(i.date,v):null};
