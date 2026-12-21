@@ -252,7 +252,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1221-3c447';
+const VER='1221-53193';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -539,10 +539,13 @@ const mkPlan=({date,want})=>{const n=diff(date),out=[],ok=[],no=[],B=k=>shift(da
   if(w==='lift'&&fits('ra'))sub=(sub?sub+'. ':'')+'탄력, 잔주름에는 레디어스도 같이 볼 수 있어요';
   const[nn,id,la,N,gap,why,mn]=PR[k];name=name||nn;
   if(from>B(la)){if(A&&A.at>today())ok.push([nm(A.i),`${A.i.ap?ym(A.i.date):md(A.i.date)}에 받으셔서 다음은 ${abt(A.i,A.at)}이에요. 이번 행사 전엔 더 안 받으셔도 돼요.`]);else no.push([name,`늦어도 ${la}일 전엔 받아야 하는데 ${n}일 남았어요. 행사 끝나고 받으시는 게 나아요.`]);continue}
+  if(['tn','qh','pt'].includes(k)&&from>B(14)){no.push([name,`처음 받으시는 거면 행사 2주 전부터는 피하는 게 좋아요. ${n}일 남아서 행사 끝나고 받으시는 게 나아요.`]);continue}
   if(!N){const wk=Math.floor((day(B(la))-day(from))/864e5/7)+1;out.push({w,name,why:why+(k==='tn'&&wk<5?`. 5회는 받는 게 좋은데 이번엔 ${Math.max(1,wk)}회 정도 가능해요. 나머지는 행사 끝나고 이어서 받으시면 돼요`:''),span:[from,B(la)]});continue}
   let last=[B(id),from].sort().pop(),c2=N;if(N>1){const fit=x=>Math.floor((day(x)-day(from))/864e5/gap)+1;if(fit(last)<N&&fit(B(la))>fit(last))last=B(la);c2=Math.max(1,Math.min(N,fit(last)))}
   const ds=Array.from({length:c2},(_,j)=>shift(last,-gap*(c2-1-j)));
-  out.push({w,name,sub,why:(A&&from===A.at&&ds[0]===from?`지난번 받은 날(${A.i.ap?ym(A.i.date):md(A.i.date)})에 맞춰 잡은 날짜예요`:why)+(c2<N?mn&&c2>=mn?`. 이번엔 ${c2}회 받을 수 있어요`:mn?`. ${mn}회는 받는 게 좋은데 이번엔 ${c2}회까지 가능해요. 나머지는 행사 끝나고 이어서 받으시면 돼요`:`. 보통 ${N}회인데 이번엔 ${c2}회까지 가능해요`:''),ds,N:c2})}
+  out.push({lo:from,hi:B(la),w,name,sub,why:(A&&from===A.at&&ds[0]===from?`지난번 받은 날(${A.i.ap?ym(A.i.date):md(A.i.date)})에 맞춰 잡은 날짜예요`:why)+(c2<N?mn&&c2>=mn?`. 이번엔 ${c2}회 받을 수 있어요`:mn?`. ${mn}회는 받는 게 좋은데 이번엔 ${c2}회까지 가능해요. 나머지는 행사 끝나고 이어서 받으시면 돼요`:`. 보통 ${N}회인데 이번엔 ${c2}회까지 가능해요`:''),ds,N:c2})}
+ /* 가까운 날 받는 1회 시술은 한 번 방문으로 묶음: 각자 받을 수 있는 기간 안에서만 옮김 */
+ {const AN=[...new Set(out.filter(o=>o.ds&&o.ds.length>1).flatMap(o=>o.ds))];for(const o of out.filter(o=>o.ds&&o.ds.length===1).sort((a,b)=>a.ds[0].localeCompare(b.ds[0]))){const d=o.ds[0],c=AN.filter(x=>x!==d&&Math.abs(day(x)-day(d))<=7*864e5&&x>=o.lo&&x<=o.hi).sort((a,b)=>Math.abs(day(a)-day(d))-Math.abs(day(b)-day(d)))[0];if(c)o.ds=[c];AN.push(o.ds[0])}}
  /* 같이 안내한 시술이 이미 일정에 있으면 안내에서 뺌 */
  for(const o of out)if(o.sub){const nm2=out.filter(x=>x!==o).map(x=>x.name);o.sub=o.sub.split('. ').filter(t=>!nm2.some(x=>t.startsWith(x)||t.includes(x+'도'))).join('. ')}
  if(n>=PR.cr[2]){const d=[B(PR.cr[1]),today()].sort().pop();out.push({w:'care',name:PR.cr[0],why:PR.cr[5],sub:'LDM · 크라이오 같은 관리',ds:[d],N:1})}
