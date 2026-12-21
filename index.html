@@ -252,7 +252,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1221-aead3';
+const VER='1221-3c447';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -543,6 +543,8 @@ const mkPlan=({date,want})=>{const n=diff(date),out=[],ok=[],no=[],B=k=>shift(da
   let last=[B(id),from].sort().pop(),c2=N;if(N>1){const fit=x=>Math.floor((day(x)-day(from))/864e5/gap)+1;if(fit(last)<N&&fit(B(la))>fit(last))last=B(la);c2=Math.max(1,Math.min(N,fit(last)))}
   const ds=Array.from({length:c2},(_,j)=>shift(last,-gap*(c2-1-j)));
   out.push({w,name,sub,why:(A&&from===A.at&&ds[0]===from?`지난번 받은 날(${A.i.ap?ym(A.i.date):md(A.i.date)})에 맞춰 잡은 날짜예요`:why)+(c2<N?mn&&c2>=mn?`. 이번엔 ${c2}회 받을 수 있어요`:mn?`. ${mn}회는 받는 게 좋은데 이번엔 ${c2}회까지 가능해요. 나머지는 행사 끝나고 이어서 받으시면 돼요`:`. 보통 ${N}회인데 이번엔 ${c2}회까지 가능해요`:''),ds,N:c2})}
+ /* 같이 안내한 시술이 이미 일정에 있으면 안내에서 뺌 */
+ for(const o of out)if(o.sub){const nm2=out.filter(x=>x!==o).map(x=>x.name);o.sub=o.sub.split('. ').filter(t=>!nm2.some(x=>t.startsWith(x)||t.includes(x+'도'))).join('. ')}
  if(n>=PR.cr[2]){const d=[B(PR.cr[1]),today()].sort().pop();out.push({w:'care',name:PR.cr[0],why:PR.cr[5],sub:'LDM · 크라이오 같은 관리',ds:[d],N:1})}
  return{n,out,ok,no}};
 const planTxt=()=>{const p=D.plan,R=mkPlan(p);return[`[나시다 디데이 플랜] ${p.kind} ${dot(p.date)} (D-${R.n})`,...R.out.map(o=>`- ${o.name}: ${o.span?`${md(o.span[0])}부터 ${md(o.span[1])}까지`:o.ds.map(md).join(', ')}쯤`),...R.ok.map(x=>`- ${x[0]}: 이미 받는 중`),'상담용 예시 일정이에요. 이대로 괜찮은지 상담받고 싶어요.'].join('\n')};
