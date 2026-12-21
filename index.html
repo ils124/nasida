@@ -251,7 +251,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1221-06a0c';
+const VER='1221-8e25b';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -519,8 +519,8 @@ const pList=()=>{const q=nz(S.pq),all=pickL();
  <button class="b m" data-a="pick" data-k="+">목록에 없어요 · 직접 적기</button>`};
 /* 디데이 플랜: 행사 날에서 거꾸로 잡은 상담용 예시 일정
    [이름, 권장 며칠 전, 늦어도 며칠 전, 회차, 간격(일), 이유] — 원장님 확인 전 초안 */
-const PR={ul:['울쎄라',90,30,1,0,'시간을 두고 자리 잡을 여유를 둬요'],vn:['볼뉴머',60,14,1,0,'행사 한두 달 전에 마쳐 두면 여유로워요'],wb:['주름 보톡스',28,14,1,0,'자리 잡고, 필요하면 손볼 시간을 남겨요'],mb:['턱 보톡스',45,30,1,0,'효과가 가장 좋을 때가 4주쯤 뒤라 늦어도 한 달 전에 받아요'],ti:['티타늄',7,3,3,28,'한 달 간격 3회로 받아요. 붓기가 적어 마지막 회차는 행사 가까이에도 받을 수 있어요'],sb:['얼굴 전체 스킨보톡스',30,30,1,0,'결이 자리 잡을 시간을 둬요'],hr:['얼굴 전체 잔털 제모',14,14,1,0,'피부가 진정될 시간을 둬요'],sf:['실펌X',21,14,3,28,'마지막 회차 뒤 붉은 기가 가라앉을 시간을 둬요'],rh:['리쥬란HB플러스',21,14,3,14,'2주 간격으로 나눠 받고, 멍이 빠질 시간을 둬요'],tn:['레블라이트 토닝',7,7,0,0,'몇 번, 며칠 간격으로 받을지는 상담에서 정해요'],cr:['진정 관리',5,2,1,0,'행사 직전에는 순한 관리만 해요']};
-const PK=[['lift','탄력 · 처짐'],['line','표정 주름'],['jaw','턱 근육'],['pore','모공 · 피부결'],['dry','속건조 · 광채'],['tone','칙칙함 · 잡티'],['skin','잔주름 · 피지 · 결'],['hair','얼굴 잔털']],PT=['결혼식','촬영','가족 모임','여행','기타'];
+const PR={ul:['울쎄라',90,30,1,0,'시간을 두고 자리 잡을 여유를 둬요'],vn:['볼뉴머',60,14,1,0,'행사 한두 달 전에 마쳐 두면 여유로워요'],wb:['주름 보톡스',28,14,1,0,'자리 잡고, 필요하면 손볼 시간을 남겨요'],mb:['턱 보톡스',45,30,1,0,'효과가 가장 좋을 때가 4주쯤 뒤라 늦어도 한 달 전에 받아요'],ti:['티타늄',7,3,3,28,'한 달 간격 3회로 받아요. 붓기가 적어 마지막 회차는 행사 가까이에도 받을 수 있어요'],sb:['얼굴 전체 스킨보톡스',30,30,1,0,'결이 자리 잡을 시간을 둬요'],hr:['얼굴 전체 잔털 제모',14,14,1,0,'화장이 잘 먹고 피부가 빠르게 밝아 보여요'],sf:['실펌X',21,14,3,28,'마지막 회차 뒤 붉은 기가 가라앉을 시간을 둬요'],rh:['리쥬란HB플러스',21,14,3,14,'2주 간격으로 나눠 받고, 멍이 빠질 시간을 둬요'],tn:['레블라이트 토닝',7,7,0,0,'몇 번, 며칠 간격으로 받을지는 상담에서 정해요'],cr:['진정 관리',2,1,1,0,'LDM은 행사 하루 전까지도 받을 수 있어요']};
+const PK=[['lift','탄력 · 처짐'],['line','표정 주름'],['jaw','턱 근육'],['pore','모공 · 피부결'],['dry','속건조 · 광채'],['tone','칙칙함 · 잡티'],['skin','잔주름 · 피지 · 결'],['hair','화장 잘 먹는 맑은 피부']],PT=['결혼식','촬영','가족 모임','여행','기타'];
 const hasT=(t,x)=>t===x||[...(T[t].base||[]),...(T[t].pick||[])].includes(x);
 const PG={lift:t=>T[t].g==='리프팅'&&!['ev','eu','es','th'].includes(t),line:t=>t==='wb',jaw:t=>t==='mb',pore:t=>hasT(t,'sf'),dry:t=>['rh','rj','js','jv','rt','ql'].includes(t),tone:t=>hasT(t,'tn')||hasT(t,'cl'),skin:t=>t==='sb',hair:t=>t==='hr'};
 const md=d=>`${+d.slice(5,7)}월 ${+d.slice(8)}일`;
