@@ -184,11 +184,11 @@ const T={
  xtr:{g:'보톡스',name:'승모근 보톡스',unit:'',noAmt:true,kw:'어깨',next:fixed(6)},
  xca:{g:'보톡스',name:'종아리 보톡스',unit:'',noAmt:true,kw:'다리',next:fixed(6)},
  hy:{g:'보톡스',name:'다한증 보톡스',unit:'',noAmt:true,next:fixed(null)},
- rh:{g:'스킨부스터',name:'리쥬란HB플러스',unit:'cc',next:inc(1)},
- rj:{g:'스킨부스터',name:'리쥬란',unit:'cc',next:inc(1)},
+ rh:{g:'스킨부스터',name:'리쥬란HB플러스',unit:'cc',next:(n,t)=>(n||1)<(t||3)?'w2':3},
+ rj:{g:'스킨부스터',name:'리쥬란',unit:'cc',next:(n,t)=>(n||1)<(t||3)?'w2':3},
  jv:{g:'스킨부스터',name:'쥬베룩 볼륨',unit:'cc',next:course(8),course:1},
  js:{g:'스킨부스터',name:'쥬베룩 스킨',unit:'cc',next:course(8)},
- rt:{g:'스킨부스터',name:'리투오',unit:'병',next:inc(1)},
+ rt:{g:'스킨부스터',name:'리투오',unit:'병',next:course(8)},
  go:{g:'스킨부스터',name:'고우리',unit:'병',next:(n,t,i)=>(n||1)<(t||3)?(/캐뉼/.test(i?.product||'')?2:1):8},
  be:{g:'스킨부스터',name:'벨로테로 리바이브',unit:'cc',next:fixed(null)},
  ra:{g:'스킨부스터',name:'레디어스',unit:'실린지',next:course(8)},
@@ -251,7 +251,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1221-3d1c3';
+const VER='1221-1342f';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
