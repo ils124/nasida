@@ -251,7 +251,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1221-4bf48';
+const VER='1221-0ef41';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -289,7 +289,7 @@ const BX={wb:'보톡스',mb:'보톡스',sb:'스킨보톡스',hy:'다한증 보�
 const btx=i=>{if(!BX[i.t]||!i.product||/보톡스/.test(i.product))return null;const b=(i.product.match(/국산|제오민|엘러간/g)||[]).join('·'),a=i.product.replace(/국산|제오민|엘러간/g,'').replace(/[\s·,]+$/,'').trim();return a?{n:i.t==='sl'?`침샘 보톡스 (${a})`:(i.t==='mb'&&/^[가-힣]{1,2}$/.test(a)?a:a+' ')+BX[i.t],b}:null};
 const nm=i=>pkd(i)?`실펌X + ${i.product} + 크라이오`:btx(i)?.n||T[i.t].name;
 /* 끊은 것은 이름 옆에(2cc 3회). 내맘대로·패키지는 그날 고른 것이 달라서 아래에. 그 아래에 도장(진한 칸 = 이번, 연한 칸 = 전) + 이번 회차 + 이번에 받은 것 */
-const amtH=i=>{const nb=(i.rt?'<span class="wh">리터치</span>':'')+(i.note?`<span class="wh">이날은 ${esc(i.note)}</span>`:'');if(!i.n)return esc(amt(i))+(nb&&' · '+nb);const W=amt({...i,n:0}),own=T[i.t].g!=='패키지'&&!['cm','mn'].includes(i.t),w=own?'':W,u=i.used||1;return `<span class="tt">${own&&W?esc(W)+' ':''}${i.total}회</span><span class="ct">${i.total<=10?`<span class="dd1" aria-hidden="true">${Array.from({length:i.total},(_,k)=>`<i class="${k+1>i.n?'':k+1<=i.n-u?'was':'now1'}"></i>`).join('')}</span>`:''}<span><b>${nth(i)}</b>회차</span>${w?`<span class="wh">${esc(w)}${u>1?` <small>(${u}회 차감)</small>`:''}</span>`:u>1?`<span class="wh"><small>${u}회 차감</small></span>`:''}${nb}</span>`};
+const amtH=i=>{const nb=(i.rt?`<span class="wh">${i.rt===2?'재시술':'리터치'}</span>`:'')+(i.note?`<span class="wh">이날은 ${esc(i.note)}</span>`:'');if(!i.n)return esc(amt(i))+(nb&&' · '+nb);const W=amt({...i,n:0}),own=T[i.t].g!=='패키지'&&!['cm','mn'].includes(i.t),w=own?'':W,u=i.used||1;return `<span class="tt">${own&&W?esc(W)+' ':''}${i.total}회</span><span class="ct">${i.total<=10?`<span class="dd1" aria-hidden="true">${Array.from({length:i.total},(_,k)=>`<i class="${k+1>i.n?'':k+1<=i.n-u?'was':'now1'}"></i>`).join('')}</span>`:''}<span><b>${nth(i)}</b>회차</span>${w?`<span class="wh">${esc(w)}${u>1?` <small>(${u}회 차감)</small>`:''}</span>`:u>1?`<span class="wh"><small>${u}회 차감</small></span>`:''}${nb}</span>`};
 const amt=i=>[pkd(i)?'':btx(i)?btx(i).b:nz(i.product)===nz(T[i.t].name)?'':i.product,i.amount&&!T[i.t].noAmt?i.amount+T[i.t].unit:'',i.n?`${i.total}회 중 ${nth(i)}회`:''].filter(Boolean).join(' · ');
 let tt;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)};
 const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);toast(msg);return true}catch{S.sheet={k:'text',txt};draw();return false}};
@@ -319,14 +319,14 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{toast('이
    자주 쓰는 말은 한 글자(제어 문자)로 줄여 QR을 성기게 만듦. DIC 순서를 바꾸면 예전 QR을 못 읽으니 바꾸지 말 것 */
 const DIC=['제오민','국산','엘러간','얼굴전체','자갈턱','이마','눈가','미간','턱라인','레블라이트 토닝','클라리티','리쥬란HB플러스','리쥬란','리투오','고우리','실펌X','골드PTT','아쿠아필','제네시스','LDM 24분','LDM','소노케어','크라이오','비타민','벨로테로','쥬비덤','팔자','앞볼','목','턱'].map((w,k)=>[w,String.fromCharCode(k<9?k+1:k+2)]);
 const clean=(v,n)=>cut(v,n).replace(/[|,;\x00-\x1f]/g,' ').trim();
-const itStr=s=>s.items.map(i=>[i.t,clean(i.product,40),T[i.t].noAmt?'':clean(i.amount,8),...(i.n||i.note||i.rt?[i.n||'',i.n?i.total:'',i.used>1?i.used:'',clean(i.note,10),i.rt?1:'']:[])].join(',').replace(/,+$/,'')).join(';');
+const itStr=s=>s.items.map(i=>[i.t,clean(i.product,40),T[i.t].noAmt?'':clean(i.amount,8),...(i.n||i.note||i.rt?[i.n||'',i.n?i.total:'',i.used>1?i.used:'',clean(i.note,10),i.rt||'']:[])].join(',').replace(/,+$/,'')).join(';');
 const DIC5=[[' + ','`'],['쥬베룩 스킨','^'],['엑소좀','~']];
 const encode=s=>{if(s.all)return encAll(s);const it=itStr(s);
  let x=[s.r,Math.round((day(s.date)-day('1970-01-01'))/864e5).toString(36),it,num(s.cut),num(s.bal),num(s.buy)].join('|').replace(/\|+$/,'');
  for(const[w,c]of DIC)x=x.replaceAll(w,c);return '4'+b64.enc(x)};
 /* 형식 5: 지난 기록 여러 날. 줄마다 하루(날짜|시술…). 방문 번호는 앞 번호 + 순서 */
 const encAll=s=>{let x=[s.r,...s.all.map(v=>[Math.round((day(v.date)-day('1970-01-01'))/864e5).toString(36),itStr(v)].join('|'))].join('\n');for(const[w,c]of[...DIC5,...DIC])x=x.replaceAll(w,c);return '5'+b64.enc(x)};
-const itArr=t=>{const L=t.split(';');if(L.length>20)throw 0;return L.map(y=>{const z=y.split(',');if(!Object.hasOwn(T,z[0])||T[z[0]].ext)throw 0;const n=+z[3]|0,u=+z[5]|0;return{t:z[0],product:cut(z[1],40),amount:cut(z[2],8),...(n>0?{n,total:Math.max(n,+z[4]|0),...(u>1&&u<=n?{used:u}:{})}:{}),...(z[6]?{note:cut(z[6],10)}:{}),...(z[7]==='1'?{rt:1}:{})}})};
+const itArr=t=>{const L=t.split(';');if(L.length>20)throw 0;return L.map(y=>{const z=y.split(',');if(!Object.hasOwn(T,z[0])||T[z[0]].ext)throw 0;const n=+z[3]|0,u=+z[5]|0;return{t:z[0],product:cut(z[1],40),amount:cut(z[2],8),...(n>0?{n,total:Math.max(n,+z[4]|0),...(u>1&&u<=n?{used:u}:{})}:{}),...(z[6]?{note:cut(z[6],10)}:{}),...(z[7]==='1'||z[7]==='2'?{rt:+z[7]}:{})}})};
 const decAll=c=>{let x=b64.dec(c);for(const[w,k]of[...DIC,...DIC5])x=x.replaceAll(k,w);const[r0,...V]=x.split('\n'),r1=cut(r0,8);if(!r1||!V.length||V.length>80)return null;
  const all=V.map((l,k)=>{const a=l.split('|'),date=shift('1970-01-01',parseInt(a[0],36));if(!okDate(date)||date<'2000-01-01'||date>'2100-01-01'||!a[1])throw 0;return{r:r1+'_'+k,date,items:itArr(a[1])}}),z=all.reduce((a,b)=>b.date>a.date?b:a);return{r:r1,all,date:z.date,items:z.items,cut:'',bal:'',buy:''}};
 const decode=txt=>{try{
