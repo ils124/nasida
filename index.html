@@ -252,7 +252,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1222-0f182';
+const VER='1222-e57a2';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -585,10 +585,10 @@ home(){const t0=today(),A0=latest(),rem=x=>x.i.n&&x.i.n<x.i.total,up=A0.filter(x
  const fu=D.plan&&diff(D.plan.date)>0,nb=D.items.length>=5&&D.items.length-(bkAt()||0)>=(bkAt()===null?0:10);
  return `<div class="hd"><h2 class="logo">${LOGO}나시다<small>나의 시술 다이어리</small></h2></div><div class="bd">
  ${H?hero(H):`<div class="hero"><span class="nm">첫 기록을 남겨 보세요</span><span>병원에서 받은 종이의 QR을 찍으면 시술과 날짜가 한 번에 들어가요. QR이 없으면 직접 적을 수 있어요.</span><button class="b p" data-a="quick">지난 시술 대충 적기 (1분)</button>${S.os==='ios'?'<span class="s">사파리에서 기록을 복사해 왔다면 「QR 찍기」에서 붙여 넣어 주세요.</span>':''}</div>`}
+ <div class="two"><button class="b m" style="min-height:60px;line-height:1.35" data-a="find">나에게 맞는<br>시술 찾기</button><button class="b m" style="min-height:60px;line-height:1.35" data-a="popen">${fu?`${esc(D.plan.kind)} D-${diff(D.plan.date)}<br>플랜 보기`:'디데이<br>플랜 짜기'}</button></div>
  ${R.length?`<div class="hl">${more.map(row).join('')}${R.length>4?`<button class="mo" data-a="more">${S.more?'접기':`${R.length-4}개 더 보기`}</button>`:''}</div>`:''}
  ${P?`<div class="hl"><button data-a="go" data-s="pass"><span><b>내 금액권</b><small>${dot(P.date)} 기준</small></span><em>${won(P.bal)}</em></button></div>`:''}
  ${qCard()}${nb?`<div class="nb"><b>기록 ${D.items.length}개가 이 휴대폰에만 있어요</b><span class="s">휴대폰을 바꾸거나 앱을 지우면 사라져요. 한 번만 백업해 두세요.</span><div class="two"><button class="b" data-a="bkLater">나중에</button><button class="b m" data-a="backup">백업하기</button></div></div>`:''}
- <div class="two"><button class="b m" style="min-height:60px;line-height:1.35" data-a="find">나에게 맞는<br>시술 찾기</button><button class="b m" style="min-height:60px;line-height:1.35" data-a="popen">${fu?`${esc(D.plan.kind)} D-${diff(D.plan.date)}<br>플랜 보기`:'디데이<br>플랜 짜기'}</button></div>
  ${c.length?`<div class="lb">오늘의 홈케어 <span class="s">원장님 검토 전 초안</span></div>${c.map(x=>careNow(x.i)).join('')}`:''}
  </div><div class="ft"><button class="b" data-a="new">+ 직접 기록</button><button class="b p" data-a="go" data-s="scan">${IC.qr}QR 찍기</button></div>${nav()}`},
 log(){const g={};for(const i of D.items)(g[i.v]??=[]).push(i);
