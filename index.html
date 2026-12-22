@@ -185,7 +185,7 @@ const T={
  sl:{g:'보톡스',name:'침샘 보톡스',unit:'',noAmt:true,kw:'침샘 귀밑샘 턱밑샘 이하선 악하선 귀밑',next:fixed(6)},
  xtr:{g:'보톡스',name:'승모근 보톡스',unit:'',noAmt:true,kw:'어깨',next:fixed(6)},
  xca:{g:'보톡스',name:'종아리 보톡스',unit:'',noAmt:true,kw:'다리',next:fixed(6)},
- hy:{g:'보톡스',name:'다한증 보톡스',unit:'',noAmt:true,next:fixed(null)},
+ hy:{g:'보톡스',name:'다한증 보톡스',unit:'',noAmt:true,next:fixed(6)},
  rh:{g:'스킨부스터',name:'리쥬란HB플러스',unit:'cc',next:(n,t)=>(n||1)<(t||3)?'w2':3},
  rj:{g:'스킨부스터',name:'리쥬란',unit:'cc',next:(n,t)=>(n||1)<(t||3)?'w2':3},
  jv:{g:'스킨부스터',name:'쥬베룩 볼륨',unit:'cc',next:course(8),course:1},
@@ -193,10 +193,10 @@ const T={
  rt:{g:'스킨부스터',name:'리투오',unit:'병',next:course(8)},
  go:{g:'스킨부스터',name:'고우리',unit:'병',next:(n,t,i)=>(n||1)<(t||3)?(/캐뉼/.test(i?.product||'')?2:1):8},
  be:{g:'스킨부스터',name:'벨로테로 리바이브',unit:'cc',next:fixed(6)},
- wp:{g:'스킨부스터',name:'수분폭탄주사',unit:'',next:fixed(null)},
+ wp:{g:'스킨부스터',name:'수분폭탄주사',unit:'',next:fixed(null),none:1},
  ra:{g:'스킨부스터',name:'레디어스',unit:'실린지',next:course(8)},
  ex:{g:'스킨부스터',name:'엑소좀',unit:'cc',next:(n,t)=>(n||1)<(t||3)?'w2':3},
- fl:{g:'스킨부스터',name:'필러',unit:'cc',next:fixed(null)},
+ fl:{g:'스킨부스터',name:'필러',unit:'cc',next:fixed(null),none:1},
  sf:{g:'레이저·여드름',name:'실펌X',unit:'',next:fixed(null)},
  tn:{g:'레이저·여드름',name:'레블라이트 토닝',unit:'',next:fixed(null)},
  cl:{g:'레이저·여드름',name:'클라리티',unit:'',next:fixed(null)},
@@ -218,10 +218,10 @@ const T={
  so:{g:'관리',name:'소노케어',unit:'',next:fixed(null)},
  vi:{g:'관리',name:'비타민 관리',unit:'',next:fixed(null)},
  ij:{g:'관리',name:'압출·염증주사',unit:'',next:fixed(null)},
- iv:{g:'주사·기타',name:'수액',unit:'',next:fixed(null)},
- pd:{g:'주사·기타',name:'PDRN 재생주사',unit:'cc',next:fixed(null)},
+ iv:{g:'주사·기타',name:'수액',unit:'',next:fixed(null),none:1},
+ pd:{g:'주사·기타',name:'PDRN 재생주사',unit:'cc',next:fixed(null),none:1},
  hd:{g:'주사·기타',name:'히알라제',unit:'',next:fixed(null)},
- bi:{g:'주사·기타',name:'바디주사',unit:'',next:fixed(null)},
+ bi:{g:'주사·기타',name:'바디주사',unit:'',next:fixed(null),none:1},
  /* 패키지: 회차 하나를 같이 씀. base=매번 받는 것, pick=회차마다 고르는 것, multi=여러 개 가능 */
  qa:{g:'패키지',name:'실펌X + 토닝/클라리티 + 크라이오',base:['sf','cr'],pick:['tn','cl'],tot:7,next:fixed(null)},
  qb:{g:'패키지',name:'실펌X + 크라이오',base:['sf','cr'],tot:5,next:fixed(null)},
@@ -254,7 +254,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1222-c9b54';
+const VER='1222-ab3aa';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -616,7 +616,7 @@ set(){return `<div class="hd"><h2 class="t">설정</h2></div><div class="bd">
 detail({k}){const L=of(k),t=T[k],i=L[0];if(!i)return head(t.name)+'<div class="bd"><div class="card">기록이 없어요.</div></div>';const at=nextOf(i),m=ivName(ivOf(i)),gone=at&&at<today();
  const iv=ivName(ivOf(i)),rows=S.dm===k?L:L.slice(0,6),third=i.n&&i.n<i.total?['남은 회차',`${i.total-i.n}회`]:iv?['보통 간격',iv]:null;
  return head(nm(i))+`<div class="bd"><div class="${third?'three':'two'} stats sm"><div class="st"><span class="s">받은 기록</span><b>${L.length}번</b></div><div class="st"><span class="s">마지막</span><b>${agoI(i)}</b></div>${third?`<div class="st"><span class="s">${third[0]}</span><b>${third[1]}</b></div>`:''}</div>
- <div class="tl"><div class="tn"><span class="s">${i.next?'내가 정한 다음 날짜':'다음 시기'}</span><div class="row"><b>${at?abt(i,at):isL(k)?'병원에서 안내해 드려요':'아직 안 정했어요'}</b><button class="b" data-a="sheet" data-k="next" data-t="${k}">${gone?'새 날짜 정하기':at?'날짜 바꾸기':'날짜 적기'}</button></div></div>
+ <div class="tl"><div class="tn"><span class="s">${i.next?'내가 정한 다음 날짜':'다음 시기'}</span><div class="row"><b>${at?abt(i,at):isL(k)?'병원에서 안내해 드려요':T[k]?.none?'정해진 주기는 없어요':'아직 안 정했어요'}</b><button class="b" data-a="sheet" data-k="next" data-t="${k}">${gone?'새 날짜 정하기':at?'날짜 바꾸기':'날짜 적기'}</button></div></div>
  ${rows.map((x,j)=>{const p=L[j+1],a=amt(x);return `<button class="tr1" data-a="edit" data-k="${x.id}"><span class="row"><b>${dOf(x)}</b>${x.pay?`<span class="s">${payT(x.pay)}</span>`:''}</span><span><span class="fn">${esc(nm(x))}</span>${a?' '+amtH(x):''}</span><span class="s">${esc(x.clinic)||'달만 적어 둔 기록'}</span></button>${p&&gapT(p,x)?`<span class="tg">${gapT(p,x)} 만에</span>`:''}`}).join('')}</div>
  ${L.length>rows.length?`<button class="b" data-a="dmore" data-k="${k}">이전 기록 ${L.length-rows.length}개 더 보기</button>`:''}<p class="s">기록을 누르면 고치거나 지울 수 있어요.</p>
  ${at&&!gone?calBtn(i,k):''}
@@ -636,7 +636,7 @@ scan(){if(REAL)return head('QR 찍기')+`<div class="bd"><div class="cam" id="ca
  <div class="lb">문자로 링크를 받았나요?</div><label class="f">받은 링크나 기록 코드를 붙여 넣어 주세요<textarea id="paste" data-m="paste">${esc(S.paste)}</textarea></label><button class="b" data-a="paste">붙여 넣은 기록 열기</button></div>`},
 confirm(){const r=S.in;if(!r)return head('불러온 기록')+'<div class="bd"><div class="card">불러온 기록이 없어요.</div></div>';const{dup,re,other}=seen(r);if(r.all)return allBox(r,dup);
  return head('QR로 불러온 기록')+`<div class="bd">${dup?'<div class="warn">이미 추가한 기록이에요. 두 번 저장되지 않아요.</div>':re?'<div class="warn">아까 찍은 기록이 병원에서 바뀌었어요. 새 내용으로 바꿔 저장해요.</div>':other?`<div class="warn">${dot(r.date)} 기록이 이미 있어요. 다시 프린트한 종이라면 「바꾸기」를 눌러 주세요.</div>`:''}<div class="card"><div class="row"><div><span class="s">${dot(r.date)} (${'일월화수목금토'[day(r.date).getDay()]})</span><div class="big">마이미의원</div></div><span class="d ko">병원 QR</span></div>${r.items.map(i=>`<div><b>${esc(nm(i))}</b> ${amtH(i)}</div>`).join('')}${r.buy?`<div class="row"><b>금액권 구매</b><span>+${won(r.buy)}</span></div>`:''}${r.cut?`<div class="row"><b>금액권 차감</b><span>−${won(r.cut)}</span></div>`:''}${r.bal?`<div class="row"><b>금액권 잔액</b><span>${won(r.bal)}</span></div>`:''}</div>
- <div class="card"><b>다음 시기</b>${r.items.map(i=>{const at=nextOf({...i,date:r.date});return `<div class="row"><span>${esc(nm(i))}${at&&i.n&&i.n<i.total?` ${i.n+1}회차`:''}</span><b>${at?about(at):i.n&&i.n<i.total?`${i.total-i.n}회 남음`:isL(i.t)?'병원에서 안내':'병원에 확인'}</b></div>`}).join('')}</div>
+ <div class="card"><b>다음 시기</b>${r.items.map(i=>{const at=nextOf({...i,date:r.date});return `<div class="row"><span>${esc(nm(i))}${at&&i.n&&i.n<i.total?` ${i.n+1}회차`:''}</span><b>${at?about(at):i.n&&i.n<i.total?`${i.total-i.n}회 남음`:isL(i.t)?'병원에서 안내':T[i.t]?.none?'':'병원에 확인'}</b></div>`}).join('')}</div>
  <label class="f">메모 (선택)<input id="memo" data-m="memo" maxlength="80" placeholder="예: 붓기 거의 없음" value="${esc(S.memo)}"></label></div>
  <div class="ft col">${other?`<div class="two"><button class="b" data-a="add">따로 추가</button><button class="b p" data-a="add" data-k="rep">바꾸기</button></div>`:`<button class="b p" data-a="add" ${dup?'disabled':''}>${re?'새 내용으로 바꾸기':'기록에 추가'}</button>`}<span class="s" style="text-align:center">이 기록은 내 휴대폰에만 저장돼요</span></div>`},
 done(){const r=S.in,N=r.items.map(i=>({i,at:nextOf({...i,date:r.date,...(of(i.t)[0]?.iv?{iv:of(i.t)[0].iv}:{})})})).filter(x=>x.at&&x.at>=today()),GP=gaps(r),EXT=`${GP.map(g=>`<div class="nb"><b>${esc(nm(g.i))} ${g.L.join('·')}회차 기록이 비어 있어요</b><span class="s">QR을 안 찍은 날이 있으면 날짜만 적어 두세요. 안 적어도 남은 횟수는 맞아요.</span><button class="b" data-a="fill" data-k="${g.t}" data-n="${g.L[0]}" data-tot="${g.total}">${g.L[0]}회차 적기</button></div>`).join('')}${N.length?`<div class="lb">다음 시기</div><div class="hl">${N.map(({i,at})=>`<button data-a="go" data-s="detail" data-k="${i.t}"><span><b>${esc(nm(i))}</b><small>${about(at)}</small></span><em>캘린더에 넣기 ›</em></button>`).join('')}</div>`:''}`;if(REAL&&APP)return head('저장했어요')+`<div class="bd"><div class="card"><b class="big">오늘 받은 시술이 저장됐어요</b>${r.items.map(i=>`<span><span class="tt">${esc(nm(i))}</span> ${amtH(i)}</span>`).join('')}</div>${EXT}</div><div class="ft"><button class="b p" data-a="tab" data-k="home">내 기록 보기</button></div>`;return head('저장했어요')+`<div class="bd"><div class="card"><b class="big">오늘 받은 시술이 저장됐어요</b>${r.items.map(i=>`<span><span class="tt">${esc(nm(i))}</span> ${amtH(i)}</span>`).join('')}</div>${EXT}${S.os==='ios'||S.ib||new Set(D.items.map(i=>i.v)).size<2?installBox(r):'<button class="b" data-a="ib">홈 화면에 나시다 두는 방법</button>'}</div><div class="ft"><button class="b p" data-a="tab" data-k="home">내 기록 보기</button></div>`},
