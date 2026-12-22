@@ -6,7 +6,7 @@
 <script>if(location.protocol==='http:'&&location.hostname==='nasida.co.kr')location.replace('https://nasida.co.kr'+location.pathname+location.search+location.hash)</script>
 <title>나시다</title>
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data: blob:;media-src 'self' blob:;connect-src 'self' https://mymeclinic.com;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="받은 시술과 다음 시기를 적어 두는 앱이에요. 기록은 내 휴대폰에만 저장돼요.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="나시다"><meta property="og:locale" content="ko_KR">
@@ -309,7 +309,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1222-f28d6';
+const VER='1222-f458c';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://nasida.co.kr/#';
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -834,6 +834,20 @@ app.addEventListener('change',e=>{if(e.target.dataset.f==='iv')draw()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)A.close()});
 
 /* ── 실제 휴대폰에서만 쓰는 기능 ── */
+/* ── 숫자 통계: 기록 내용·이름·날짜는 보내지 않고 「무슨 일이 있었다」만 우리 서버로. nasida.co.kr에서만.
+   원장님·직원 시험 폰은 nasida.co.kr/?nocnt 로 한 번 열면 그 폰은 안 셈 ── */
+const ST=(()=>{const K='nasida.st.',g=k=>{try{return localStorage.getItem(K+k)}catch{return'1'}},p=(k,v)=>{try{localStorage.setItem(K+k,v)}catch{}};
+ const q=new URLSearchParams(location.search);if(q.has('nocnt')){p('off','1');history.replaceState(null,'',location.pathname+location.hash)}
+ const on=location.hostname==='nasida.co.kr'&&g('off')!=='1'&&!/bot|crawl|spider|preview|headless/i.test(navigator.userAgent);
+ const send=(e,v)=>{if(!on)return;try{navigator.sendBeacon('https://mymeclinic.com/myme_cnt.php',new URLSearchParams({e,v:v||''}))}catch{}};
+ const once=(k,e,v)=>{if(g(k))return;p(k,'1');send(e,v)};
+ const mode=APP?'app':'web',d=today();once('o'+d,'nopen',mode);once('m'+d.slice(0,7),'nmon',mode);
+ once('src','nsrc',location.hash.length>8?'rec':q.has('i')?'ins':q.has('s')?'sms':q.has('f')?'friend':'direct');
+ if(APP)once('idone','nins','done');
+ return{send,once,fn:k=>once('f'+k+d,'nfn',k)}})();
+for(const[k,n]of[['start','ins'],['plan','plan'],['find','find'],['care','care']]){const f=V[k];if(f)V[k]=function(...a){n==='ins'?ST.once('iseen','nins','seen'):ST.fn(n);return f.apply(this,a)}}
+{const f=A.add;A.add=function(...a){const r=S.in,dup=r&&seen(r).dup,o=f.apply(this,a);if(r&&!dup)ST.send('nqr',r.all?'all':'one');return o}}
+app.addEventListener('click',e=>{const a=e.target.closest('a,[data-a="ics"]');if(a&&(a.dataset.a==='ics'||a.closest('.stk')?.textContent.includes('캘린더에 넣기')))ST.fn('cal')},true);
 let stream=null,scanT=0,jsqrP=null,zxP=null;
 const addJs=(src,get)=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=()=>ok(get());e.onerror=no;document.head.append(e)});
 const loadQr=()=>jsqrP??=addJs('jsQR.js',()=>window.jsQR).catch(e=>{jsqrP=null;throw e});
