@@ -309,7 +309,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1222-c8f1a';
+const VER='1222-2bd37';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://nasida.co.kr/#';
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -916,6 +916,14 @@ fetch('events.json',{cache:'no-cache'}).then(x=>x.json()).then(x=>{if(x===null||
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 draw();setTimeout(update,1500);
 if(!fromLink()&&!APP&&MOBILE&&!D.items.length){let later;try{later=localStorage.getItem('nasida.later')}catch{}if(!later){S.in=null;S.stack=[{s:'start'}];draw()}else qFirst()}else if(!location.hash&&(APP||!MOBILE))qFirst();
+
+/* 안드로이드 뒤로 가기(휴대폰 아래 ◁ 버튼): 앱 안에서 한 칸 뒤로. 홈 첫 화면에서만 앱이 닫힘 */
+{let guard=false,skip=false;const deep=()=>!!(S.sheet||S.stack.length||S.tab!=='home');
+ const sync=()=>{if(deep()&&!guard){history.pushState({nasida:1},'',location.href);guard=true}else if(!deep()&&guard){guard=false;skip=true;history.back()}};
+ addEventListener('popstate',()=>{if(skip){skip=false;return}guard=false;if(!deep())return;
+  if(S.sheet)A.close();else{const b=app.querySelector('.hd [data-a="back"],.hd [data-a="fback"],[data-a="fback"]');if(b)b.click();else if(S.stack.length){S.stack.pop();draw()}else home('home')}
+  setTimeout(sync,0)});
+ new MutationObserver(()=>setTimeout(sync,0)).observe(app,{childList:true})}
 }
 </script>
 </body>
