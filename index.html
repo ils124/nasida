@@ -309,7 +309,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1222-3747e';
+const VER='1222-f28d6';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://nasida.co.kr/#';
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -698,7 +698,7 @@ done(){const r=S.in,N=r.items.map(i=>({i,at:nextOf({...i,date:r.date,...(of(i.t)
 install(){return head('홈 화면에 추가하기')+`<div class="bd"><p>한 번만 하면 다음부터 앱처럼 바로 열려요.</p>${installBox(null)}</div>`},
 start(){const r=S.in,ios=S.os==='ios',SHARE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" style="vertical-align:-5px" aria-label="공유 버튼 모양"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M7 10.5H5.5V21h13V10.5H17"/></svg>';
  return `<div class="hd"><h2 class="logo">${LOGO}나시다<small>나의 시술 다이어리</small></h2></div><div class="bd"><div class="next"><span>처음 한 번만 해 주세요</span><strong>홈 화면에<br>나시다 만들기</strong><span class="s">${r?(r.all?(ios?`지난 기록 ${r.all.length}번도 함께 옮겨져요`:`지난 기록 ${r.all.length}번은 저장했어요`):ios?'오늘 받은 시술 기록도 함께 옮겨져요':'오늘 받은 시술 기록은 저장했어요'):'받은 시술과 다음 시기를 휴대폰에서 바로 볼 수 있어요'}</span></div>
- ${ios?'<div class="warn">사파리에서 그냥 쓰면 기록이 홈 화면 나시다로 옮겨지지 않아요. 홈 화면에 만든 뒤 거기서 써 주세요.</div>':''}
+ ${ios?'<div class="warn">사파리에서 그냥 쓰면 기록이 홈 화면 나시다로 옮겨지지 않아요. 홈 화면에 만든 뒤 거기서 써 주세요.</div>':'<p class="s">홈 화면에 만들어 두면 기록이 더 안전하게 남고, 아이콘으로 바로 열 수 있어요.</p>'}
  ${r?`<div class="card"><span class="s">${dot(r.date)} · 마이미의원</span>${r.items.map(i=>`<span><b>${esc(nm(i))}</b> ${amtH(i)}</span>`).join('')}</div>`:''}
  <div class="card" style="gap:18px">${ios?steps([`화면의 <b>공유 버튼</b> ${SHARE} 을 눌러요<br><span class="s">안 보이면 주소창 왼쪽의 ${MENU} 을 누르고 <b>공유</b>를 눌러 주세요</span>`,'목록을 위로 올려 <b>홈 화면에 추가</b>를 눌러요<br><span class="s">안 보이면 「더 보기」를 눌러 주세요</span>','오른쪽 위 <b>추가</b>를 눌러요',`홈 화면에 생긴 <img src="icon-180.png" alt="나시다 아이콘" width="30" height="30" style="vertical-align:-9px;border-radius:7px"> 을 열어요`]):ask?'<button class="b p" data-a="setup">홈 화면에 설치하기</button>':/SamsungBrowser/.test(navigator.userAgent)?steps(['아래쪽 <b>☰</b> 를 눌러요','<b>현재 페이지 추가</b>를 눌러요','<b>홈 화면</b>을 고르고 <b>추가</b>를 눌러요']):steps(['오른쪽 위 <b>⋮</b> 를 눌러요','<b>홈 화면에 추가</b>를 눌러요','<b>설치</b>를 누르면 끝이에요'])}</div>
  ${ios?'<p class="s">이미 만드셨나요? 홈 화면의 나시다를 열고 「QR 찍기」로 종이를 찍어 주세요.</p>':''}
