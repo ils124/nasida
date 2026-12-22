@@ -309,7 +309,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1222-2bd37';
+const VER='1222-193ee';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://nasida.co.kr/#';
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -778,7 +778,7 @@ const A={
  pw(d){const w=S.pf.want,k=w.indexOf(d.k);if(k>=0)w.splice(k,1);else if(w.length>3){toast('4개까지 고를 수 있어요');return}else w.push(d.k);draw()},
  pgo(){const f=S.pf;if(!okDate(f.date)||f.date<=today()){toast('앞으로 올 날짜를 골라 주세요');return}if(!f.want.length){toast('신경 쓰이는 것을 하나 이상 골라 주세요');return}D.plan=f;save();S.stack=[];go('plan');app.querySelector('.bd').scrollTop=0},
  pask(){khCopy(planTxt(),'플랜을 복사했어요.')},
- quick(){S.q={step:0,m:{}};S.stack=[];go('quick')},qp(d){const m=S.q.m;if(m[d.k])delete m[d.k];else m[d.k]=[];if(S.q.step&&!Object.keys(m).length)S.q.step=0;draw()},
+ quick(){S.q={step:0,m:{}};go('quick')},qp(d){const m=S.q.m;if(m[d.k])delete m[d.k];else m[d.k]=[];if(S.q.step&&!Object.keys(m).length)S.q.step=0;draw()},
  qnext(){if(!Object.keys(S.q.m).length){toast('받은 시술을 하나 이상 골라 주세요');return}S.q.step=1;draw();app.querySelector('.bd').scrollTop=0},qback(){S.q.step=0;draw()},qskip(){qMark();home('home')},qno(){qMark();draw()},
  qm(d){const L=S.q.m[d.t],k=L.indexOf(d.k);if(k>=0)L.splice(k,1);else L.push(d.k);draw()},
  qsave(){const m=S.q.m,no=Object.keys(m).find(k=>!m[k].length);if(no){toast(`${qName(no)}를 받은 달을 골라 주세요. 기억이 안 나면 「빼기」를 눌러 주세요`.replace(/^(.*?)를/,(_,w)=>w+((w.charCodeAt(w.length-1)-44032)%28>0?'을':'를')));return}
@@ -921,7 +921,7 @@ if(!fromLink()&&!APP&&MOBILE&&!D.items.length){let later;try{later=localStorage.
 {let guard=false,skip=false;const deep=()=>!!(S.sheet||S.stack.length||S.tab!=='home');
  const sync=()=>{if(deep()&&!guard){history.pushState({nasida:1},'',location.href);guard=true}else if(!deep()&&guard){guard=false;skip=true;history.back()}};
  addEventListener('popstate',()=>{if(skip){skip=false;return}guard=false;if(!deep())return;
-  if(S.sheet)A.close();else{const b=app.querySelector('.hd [data-a="back"],.hd [data-a="fback"],[data-a="fback"]');if(b)b.click();else if(S.stack.length){S.stack.pop();draw()}else home('home')}
+  if(S.sheet)A.close();else{const b=app.querySelector('[data-a="qback"],.hd [data-a="back"],.hd [data-a="fback"],[data-a="fback"]');if(b)b.click();else if(S.stack.length){S.stack.pop();draw()}else home('home')}
   setTimeout(sync,0)});
  new MutationObserver(()=>setTimeout(sync,0)).observe(app,{childList:true})}
 }
