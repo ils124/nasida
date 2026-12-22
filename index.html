@@ -171,7 +171,7 @@ const course=after=>(n,t)=>(n||1)<(t||3)?1:after;   // 회차가 없어도 3회 
 const inc=m=>(n,t)=>n&&n<t?m:null;                    // 회차가 있을 때만 m개월, 끝난 뒤는 미정
 const fixed=m=>()=>m;
 const T={
- vn:{g:'리프팅',name:'볼뉴머',unit:'샷',next:fixed(6),care:{'오늘':[['기억해요','약간 붉은 기는 대부분 돌아갈 때쯤 가라앉아요'],['피해요','찬 팩이나 얼음으로 열을 빼지 않아요']],'3일':[['해요','미온수로 세안하고 보습해요'],['해요','선크림을 2~3시간마다 덧발라요']],'3~4주':[['기억해요','효과는 3~4주 지나며 서서히 나타나요']]}},
+ vn:{g:'리프팅',name:'볼뉴머',unit:'샷',next:fixed(6)},
  ev:{g:'리프팅',name:'아이 볼뉴머',unit:'샷',next:fixed(6)},
  ul:{g:'리프팅',name:'울쎄라',unit:'샷',next:fixed(8)},
  eu:{g:'리프팅',name:'아이 울쎄라',unit:'샷',next:fixed(8)},
@@ -238,6 +238,60 @@ const T={
  mx:{g:'패키지',name:'내맘대로 무통스킨부스터',al:/내맘대로?(무통)?스킨부스터|무통스킨부스터/,base:[],pick:['ex','rj','rh','js'],tot:5,next:fixed(null)},
  qm:{g:'패키지',name:'여드름 스케일링 패키지',base:['sk'],multi:['aq','gn','ld','sf','ij'],tot:5,next:fixed(null)}
 };
+/* ── 홈케어: 직원 매뉴얼 「시술 후 주의사항」(26.11.29 정리본) 문장을 그대로 나눠 담음. 문장을 고치면 매뉴얼도 같이 고치기 ──
+   탭: 오늘 / 1주 / 연락해요.  해요·피해요·기억해요·연락해요 */
+const HC_W=['연락해요','안내받은 기간이 지나도 나아지지 않거나 평소와 다르게 심하면 참지 말고 병원으로 연락해 주세요.'];
+const HC={
+ lift:{'오늘':[['해요','세안과 화장 등 일상생활은 시술 후 바로 하셔도 됩니다.'],['기억해요','붉은기, 열감, 붓기가 있을 수 있어요. 피부가 예민할수록 조금 더 오래갈 수 있습니다.']],
+  '1주':[['피해요','시술 후 최소 3~7일간 술, 담배, 찜질방·사우나는 피해 주세요.'],['피해요','민감해진 피부에 강한 자극이나 필링은 1주간 피하고, 자외선 차단과 수분 관리에 신경 써 주세요.'],['기억해요','시술 후 1~2주 정도 턱라인이나 광대뼈 쪽이 아린 듯한 느낌이 있을 수 있는데, 대부분 자연스럽게 없어져요.'],['기억해요','피부 변화는 시술 후 몇 달에 걸쳐 천천히 나타나고, 느끼는 정도와 유지 기간은 사람마다 다릅니다.']],
+  '연락해요':[['연락해요','드물게 부분적으로 작은 멍이나 줄 모양 자국이 보일 수 있어요. 보통 며칠 안에 옅어지지만, 물집이 생기거나 점점 진해지면 연락해 주세요.'],HC_W]},
+ laser:{'오늘':[['해요','세안과 화장은 당일부터 가능하지만, 피부가 자극받지 않게 부드럽게 해 주세요.'],['기억해요','붉은기, 따끔거림, 가려움, 일시적인 트러블이 사람에 따라 생길 수 있어요.']],
+  '1주':[['피해요','잡티 부위에 옅은 딱지나 각질이 생길 수 있어요. 긁거나 뜯지 말고, 세안할 때도 문지르지 마세요.'],['해요','보습제와 재생크림으로 건조해진 피부를 진정해 주세요.'],['해요','자외선 차단제를 매일 바르고, 직접적인 햇빛은 피해 주세요.'],['피해요','혈관(홍조) 레이저를 받으셨다면 술, 담배, 매운 음식, 찜질방·사우나처럼 얼굴에 열이 오르는 것은 피해 주세요.'],['기억해요','여드름이 있는 경우 치료 초반에 염증이 잠시 더 올라올 수 있어요.']],
+  '연락해요':[HC_W]},
+ sylf:{'오늘':[['기억해요','색조 화장은 시술 4시간 뒤부터 해 주세요.'],['피해요','시술 당일과 다음 날은 알코올이 많이 든 토너는 피해 주세요. 따가울 수 있어요.']],
+  '1주':[['피해요','시술 후 1주간 스크럽과 필링제는 쓰지 마세요.'],['기억해요','기미 부위는 일시적으로 색이 진해 보일 수 있고, 보통 1~2주 지나면 나아져요. 이런 경우 다음 시술 간격을 3~4주로 늘려요.'],['해요','자외선 차단제를 매일 바르고, 햇빛에 직접 오래 노출되지 않게 해 주세요.']],
+  '연락해요':[['연락해요','여드름이나 염증이 있는 피부는 모낭염이 생길 수 있어요. 두드러기가 올라오면 연락해 주세요. 약과 연고를 처방해 드려요.'],HC_W]},
+ spot:{'오늘':[['해요','붙여 드린 재생테이프는 붙인 채로 세안해 주세요.']],
+  '1주':[['해요','재생테이프는 최소 1주간 유지하고, 젖거나 떨어지면 1~2일에 한 번씩 새로 붙여 주세요.'],['해요','비립종과 편평사마귀는 최소 1주간 항생제 연고를 얇게 발라 주세요.'],['해요','테이프를 뗀 뒤에는 자외선 차단제와 재생크림을 매일 발라 주세요. 붉거나 갈색으로 보이는 자국은 몇 달에 걸쳐 옅어져요.'],['기억해요','점·비립종·편평사마귀는 다시 생길 수 있어서, 필요하면 6개월 뒤 다시 보여 주세요.']],
+  '연락해요':[['연락해요','물집, 고름, 점점 심해지는 통증·붓기·열감이 있으면 연락해 주세요.'],HC_W]},
+ hair:{'오늘':[['해요','세안과 화장은 당일부터 가능해요.'],['기억해요','1~2일 정도 피부가 울긋불긋하거나 살짝 붓고 착색되어 보일 수 있고, 저절로 나아져요.']],
+  '1주':[['피해요','1주간 찜질방·사우나는 피해 주세요.'],['해요','착색과 건조를 막기 위해 자외선 차단제와 보습제를 발라 주세요.'],['피해요','레이저에 반응한 모근은 1~2주에 걸쳐 천천히 빠져요. 다음 시술까지 털을 뽑거나 왁싱·태닝은 하지 마세요. 면도는 괜찮아요.'],['기억해요','남성 수염 제모 후에는 해당 부위를 면도할 때 뻑뻑하게 느껴질 수 있어요.'],['기억해요','다음 시술 전날 부드럽게 면도하고 오시면 자극이 덜해요.']],
+  '연락해요':[['연락해요','드물게 딱지, 물집, 탈색, 모낭염이 생길 수 있어요. 대부분 2~3주에 걸쳐 나아지지만, 불편한 증상이 이어지면 내원해 주세요.']]},
+ botox:{'오늘':[['피해요','시술 후 2~3시간 동안은 세안과 화장을 피해 주세요.'],['피해요','시술 부위를 4시간 정도 문지르거나 누르지 말고, 당일에는 눕기보다 앉아 계시는 게 좋아요.']],
+  '1주':[['피해요','열에 약한 약이라 1주간 찜질방·사우나는 피해 주세요.'],['기억해요','작은 멍, 붓기, 통증이 생길 수 있고 1~3주 안에 가라앉아요.'],['기억해요','얼굴 주름은 1~2주, 턱·바디 근육 보톡스는 3~4주에 걸쳐 변화가 나타나요. 사람에 따라 리터치가 필요할 수 있어요.']],
+  '연락해요':[['연락해요','눈꺼풀이 처지거나, 웃을 때 입꼬리가 어색하거나, 씹거나 삼키기가 불편하면 연락해 주세요.'],HC_W]},
+ filler:{'오늘':[['피해요','시술 후 2~3시간 동안은 세안과 화장을 피하고, 시술 부위를 세게 누르거나 압력을 주지 마세요.'],['피해요','입술 필러는 붓기가 더 눈에 띄고 며칠 갈 수 있어요. 당일에는 빨대를 쓰거나 입을 크게 벌리는 음식을 피해 주세요.'],['해요','염증 예방과 통증을 줄이기 위해 처방받은 항생제는 빠짐없이 드세요.']],
+  '1주':[['피해요','최소 3~7일간 술·담배를 피하고, 1주간 찜질방·사우나는 피해 주세요.'],['피해요','2주간 경락과 엎드려 자기는 피해 주세요.'],['기억해요','멍, 붓기, 통증은 다음 날 더 심해질 수 있고, 사람에 따라 1~2주 갈 수 있어요.']],
+  '연락해요':[['연락해요','시술 부위의 피부색이 하얗거나 보랏빛으로 변하거나, 물집, 점점 심해지는 통증·가려움·열감이 있으면 바로 병원으로 연락해 주세요.'],['연락해요','시야가 흐려지거나 눈이 잘 안 보이면 바로 연락하거나 응급실로 가 주세요.']]},
+ hya:{'오늘':[['기억해요','멍, 붓기가 다음 날 더 심해질 수 있고, 사람에 따라 1주 정도 갈 수 있어요.']],
+  '1주':[['피해요','1주간 술·담배·찜질방·사우나와 경락 같은 강한 자극을 피해 주세요.'],['기억해요','변화는 3~7일 뒤 나타나고, 그 부위에 다시 필러를 넣는 것은 1주 뒤부터 가능해요.']],
+  '연락해요':[['연락해요','얼굴·입술·목이 붓고 숨쉬기 힘들거나 전신에 두드러기가 나면 바로 응급실로 가 주세요.'],HC_W]},
+ boost:{'오늘':[['피해요','시술 당일은 세안과 화장을 피하고, 다음 날부터 부드럽게 해 주세요.'],['기억해요','주사 자리가 엠보싱처럼 부풀어 보일 수 있어요. 짧게는 2~3일, 길게는 1주 정도 갈 수 있고 부작용이 아니니, 만지지 마세요.']],
+  '1주':[['피해요','최소 3~7일간 술, 담배, 찜질방·사우나는 피해 주세요.'],['기억해요','작은 멍, 붓기, 통증은 1~2주 안에 가라앉아요.'],['해요','시술 부위가 당길 수 있으니 보습에 신경 써 주세요.']],
+  '연락해요':[HC_W]},
+ thread:{'오늘':[['피해요','당일은 세안과 화장을 피해 주세요.'],['해요','붓기와 멍을 줄이려면 3일간 시술 부위를 약하게 냉찜질하고, 바르게 누워 주무세요.'],['해요','처방받은 항생제는 빠짐없이 드시고, 충분히 쉬어 주세요.']],
+  '1주':[['피해요','최소 3~7일간 술, 담배, 찜질방·사우나는 피해 주세요.'],['기억해요','멍, 붓기, 통증은 다음 날부터 더 심해질 수 있고, 욱신거림·당김·울퉁불퉁한 느낌이 1~3주 갈 수 있어요.'],['피해요','실이 움직이거나 끊어지지 않게 4주간 입을 크게 벌리지 마세요(치과 치료, 크게 하품·웃기 등). 이중턱 시술 후에는 고개를 세게 돌리지 마세요.'],['피해요','4주간 경락과 시술 부위를 세게 누르는 관리는 피해 주세요.'],['기억해요','이물감, 뻐근함, 실이 비쳐 보이는 느낌이 있을 수 있어요.']],
+  '연락해요':[['연락해요','시술 부위가 점점 심하게 아프거나 붉고 뜨겁거나, 고름이 나거나, 실 끝이 피부 밖으로 나오면 병원으로 연락해 주세요.']]},
+ care:{'오늘':[['해요','세안과 화장 등 일상생활은 관리 후 바로 하셔도 됩니다.'],['기억해요','일시적으로 트러블이 올라올 수 있고, 붓기·붉은기·화끈거림이 2~3일 갈 수 있어요.']],
+  '1주':[['피해요','각질이 생기면 뜯거나 만지지 말고 저절로 떨어지게 두세요.'],['피해요','압출·염증주사를 받은 자리는 손으로 짜거나 만지지 마세요. 주사 자리가 잠시 움푹하거나 붉게 보일 수 있어요.'],['해요','자외선 차단제를 매일 바르고, 보습제와 재생크림으로 진정해 주세요.']],
+  '연락해요':[HC_W]},
+ peel:{'오늘':[['해요','당일은 미지근한 물로 가볍게 세안하고, 세안제는 다음 날부터 순한 것으로 써 주세요.'],['기억해요','따갑고 화끈거리는 느낌이 하루이틀 있을 수 있어요.']],
+  '1주':[['기억해요','3~7일 동안 피부가 당기고 각질이 일어날 수 있어요. 뜯거나 문지르지 말고 보습에 신경 써 주세요.'],['피해요','1주간 스크럽, 다른 필링제, 레티놀 같은 자극적인 화장품과 찜질방·사우나는 피해 주세요.'],['해요','자외선에 민감해지니 차단제를 꼭 바르고 자주 덧발라 주세요.']],
+  '연락해요':[['연락해요','물집이 생기거나 점점 심해지면 연락해 주세요.']]},
+ acne:{'오늘':[['해요','세안과 화장은 당일부터 가능하지만, 순한 제품으로 가볍게 해 주세요.'],['해요','처방받은 약과 연고는 안내받은 대로 빠짐없이 사용해 주세요.']],
+  '1주':[['기억해요','치료 초반에는 염증이 잠시 더 올라오거나 붉어 보일 수 있어요.'],['피해요','여드름을 손으로 짜거나 뜯지 마세요. 자국과 색소가 남을 수 있어요.'],['피해요','2~3일간 찜질방·사우나와 술은 피해 주세요.'],['기억해요','실펌X를 함께 받으셨다면 실펌X 안내도 같이 지켜 주세요.']],
+  '연락해요':[HC_W]},
+ body:{'오늘':[['해요','당일은 샤워만 하고, 2~3일간 찜질방·사우나·술은 피해 주세요.'],['해요','물을 충분히 드시고, 가벼운 운동은 다음 날부터 해도 괜찮아요.']],
+  '1주':[['기억해요','주사 부위가 2~3일 정도 붓고 뜨겁거나 묵직할 수 있고, 작은 멍이 생길 수 있어요.']],
+  '연락해요':[['연락해요','붓기·통증이 점점 심해지거나 단단한 멍울, 열감이 있으면 연락해 주세요.']]}
+};
+/* 시술마다 덧붙이는 한 줄 (같은 안내문 안에서 그 시술에만 해당하는 문장) */
+const HC_ADD={xca:['1주',['피해요','종아리 시술 후에는 하이힐을 피해 주세요.']],xtr:['1주',['피해요','승모근 시술 후에는 무거운 짐을 피해 주세요.']],hy:['1주',['기억해요','다한증 보톡스는 땀이 줄어드는 데 1~2주 정도 걸려요.']],
+ sb:['1주',['피해요','스킨보톡스는 열에 약한 약이라 1주간 찜질방·사우나를 꼭 피해 주세요.']],jv:['연락해요',['연락해요','드물게 몇 주 뒤 피부 아래 작은 알갱이가 만져질 수 있어요. 만져지거나 붉게 올라오면 내원해 주세요.']],go:['연락해요',['연락해요','드물게 몇 주 뒤 피부 아래 작은 알갱이가 만져질 수 있어요. 만져지거나 붉게 올라오면 내원해 주세요.']],
+ ex:['오늘',['피해요','당일은 시술 후 발라 드린 제품 외에는 바르지 마세요. 2~3일 정도 붉고 거칠거나 작은 점 딱지가 보일 수 있고, 1주간 스크럽·필링제·레티놀·고농도 비타민C는 쉬어 주세요.']]};
+const HC_MAP={lift:'vn ev ul eu ti sh es',laser:'tn cl gn ak al bt ls qe qf qg qh',sylf:'sf qa qb qc qd',spot:'sp',hair:'hr',botox:'wb mb sl xtr xca hy',filler:'fl',hya:'hd',
+ boost:'sb rh rj jv js rt go be wp ra ex pd ql mx',thread:'th',care:'cm mn ld aq sk cr so vi ij qm',peel:'pe qi',acne:'pt qj qk',body:'bi'};
+for(const[c,ks]of Object.entries(HC_MAP))for(const k of ks.split(' ')){if(!T[k])continue;const o=JSON.parse(JSON.stringify(HC[c]));const a=HC_ADD[k];if(a)o[a[0]].push(a[1]);T[k].care=o}
 /* 우리 병원에서 안 하는 시술: 손님이 직접 기록할 때만 나옴(직원 화면·QR에는 안 나옴). 주기는 조사한 보통 값, 손님이 바꿀 수 있음
    [id, 묶음, 이름, 단위, 회차 중 주기, 끝난 뒤 주기, 검색어]  숫자=개월, 'w2'=2주, 0=안 정함 */
 for(const[k,g,name,unit,a,b,kw]of[
@@ -254,7 +308,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1222-4573b';
+const VER='1222-56eb2';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -580,7 +634,7 @@ find(){const f=S.fd||=fNew(),H=`<div class="hd"><button class="ic" data-a="fback
  return H+`<div class="bd">${all.length?`<div class="stk"><b class="big" style="font-size:23px">이런 시술을 상담해 보세요</b><span class="s">${fMine(f).join(' · ')}</span></div>${all.map((x,i)=>fCard(f,x,i?{two:'두 번째 고민에 볼 시술',pair:'함께 보면 좋은 시술',alt:'다른 방법'}[x.why]:'먼저 볼 시술',!i)).join('')}`:`<div class="next"><strong>${stop?'먼저 상담해 주세요':'상담에서 함께 정해요'}</strong><span>${stop?`「${f.x.map(x=>FSAFE[x]).join('」, 「')}」를 고르셨어요. 받을 수 있는 시술과 시기가 달라서 원장님이 직접 보고 안내해 드려요.`:'최근 받은 시술과 시기를 보고 원장님이 정해 드려요.'}</span></div>`}
  ${miss.length?`<div class="warn">「${miss.join('」, 「')}」 고민은 최근 받은 시술과 겹쳐서, 시기를 보고 상담 때 정해 드려요.</div>`:''}${r.length&&!stop?`<div class="warn">최근 ${r.map(x=>FD.REC[x]).join(', ')} 시술을 받은 기록이 있어서 같은 계열은 뺐어요.</div>`:''}
  <p class="s">상담을 돕는 참고용이에요. 정확한 시술은 진료 후 피부 상태에 맞춰 정해요. 결과와 회복 기간은 개인에 따라 다르고, 붓기·멍·붉어짐 같은 부작용이 있을 수 있어요.</p><button class="b" data-a="fre">처음부터 다시 하기</button><p class="kh" id="kh" role="status">버튼을 누르면 고르신 내용이 복사돼요. 카톡 창이 열리면 대화창을 길게 눌러 <b>붙여넣기</b>만 해 주세요.</p></div><div class="ft"><button class="b" data-a="fcopy">결과 복사</button><a class="b p" href="${LINK.kakao}" target="_blank" rel="noopener" data-a="fcopy">카톡 상담</a></div>`},
-home(){const t0=today(),A0=latest(),rem=x=>x.i.n&&x.i.n<x.i.total,up=A0.filter(x=>x.at&&x.at>=t0),L=[...up,...A0.filter(x=>!x.at&&rem(x)),...A0.filter(x=>x.at&&x.at<t0).reverse(),...A0.filter(x=>!x.at&&!rem(x)).sort((a,b)=>b.i.date.localeCompare(a.i.date))],P=passes()[0],c=A0.filter(x=>T[x.i.t].care&&-diff(x.i.date)<=28),H=L[0],R=L.slice(1),more=S.more?R:R.slice(0,4);
+home(){const t0=today(),A0=latest(),rem=x=>x.i.n&&x.i.n<x.i.total,up=A0.filter(x=>x.at&&x.at>=t0),L=[...up,...A0.filter(x=>!x.at&&rem(x)),...A0.filter(x=>x.at&&x.at<t0).reverse(),...A0.filter(x=>!x.at&&!rem(x)).sort((a,b)=>b.i.date.localeCompare(a.i.date))],P=passes()[0],c=A0.filter(x=>T[x.i.t].care&&-diff(x.i.date)>=0&&-diff(x.i.date)<=7),H=L[0],R=L.slice(1),more=S.more?R:R.slice(0,4);
  const st=({i,at})=>at&&at>=t0?{l:'다가오는 시술',b:i.ap&&!i.next&&diff(at)>0?ym(at):dLabel(at),w:i.ap&&!i.next&&diff(at)>0?`보통 ${ivName(ivOf(i))} 간격이에요`:`${i.n&&i.n<i.total?`${i.n+1}회차`:'다음 시기'} ${abt(i,at)}`,r:i.ap&&!i.next&&diff(at)>0?ym(at):dLabel(at)}:rem({i})?{l:'받고 있는 시술',b:`${i.total-i.n}회 남았어요`,w:`${i.total}회 가운데 ${i.n}회 받았어요`,r:`${i.total-i.n}회 남음`}:{l:'지난 시술',b:agoI(i),w:i.n&&i.n>=i.total?`${i.total}회를 모두 받았어요`:ivOf(i)?`보통 ${ivName(ivOf(i))} 간격이에요`:'',r:agoI(i)};
  const hero=x=>{const{i,at}=x,z=st(x),big=/^D-/.test(z.b);return `<div class="hero"><span class="s">${z.l}</span><span class="nm">${esc(nm(i))}</span><span class="dd ${big?'':'ko'}">${z.b}</span>${z.l==='받고 있는 시술'?bars(i):''}${z.w?`<span>${z.w}</span>`:''}<span class="s">지난 시술 ${dOf(i)}${i.clinic?' · '+esc(i.clinic):''}</span><div class="two"><button class="b" data-a="go" data-s="detail" data-k="${i.t}">자세히</button><a class="b p" href="${LINK.book}" target="_blank" rel="noopener">예약하기</a></div></div>`};
  const row=x=>{const{i}=x,z=st(x);return `<button data-a="go" data-s="detail" data-k="${i.t}"><span><b>${esc(nm(i))}</b><small>${z.l==='지난 시술'?dOf(i)+' 받음':z.w}</small></span><em class="${/^D-/.test(z.r)?'n':''}">${z.r}</em></button>`};
@@ -591,7 +645,7 @@ home(){const t0=today(),A0=latest(),rem=x=>x.i.n&&x.i.n<x.i.total,up=A0.filter(x
  ${R.length?`<div class="hl">${more.map(row).join('')}${R.length>4?`<button class="mo" data-a="more">${S.more?'접기':`${R.length-4}개 더 보기`}</button>`:''}</div>`:''}
  ${P?`<div class="hl"><button data-a="go" data-s="pass"><span><b>내 금액권</b><small>${dot(P.date)} 기준</small></span><em>${won(P.bal)}</em></button></div>`:''}
  ${qCard()}${nb?`<div class="nb"><b>기록 ${D.items.length}개가 이 휴대폰에만 있어요</b><span class="s">휴대폰을 바꾸거나 앱을 지우면 사라져요. 한 번만 백업해 두세요.</span><div class="two"><button class="b" data-a="bkLater">나중에</button><button class="b m" data-a="backup">백업하기</button></div></div>`:''}
- ${c.length?`<div class="lb">오늘의 홈케어 <span class="s">원장님 검토 전 초안</span></div>${c.map(x=>careNow(x.i)).join('')}`:''}
+ ${c.length?`<div class="lb">오늘의 홈케어 <span class="s">시술 후 1주까지</span></div>${c.map(x=>careNow(x.i)).join('')}`:''}
  </div><div class="ft"><button class="b" data-a="new">+ 직접 기록</button><button class="b p" data-a="go" data-s="scan">${IC.qr}QR 찍기</button></div>${nav()}`},
 log(){const g={};for(const i of D.items)(g[i.v]??=[]).push(i);
  const vs=Object.entries(g).map(([v,x])=>({v,x,date:x[0].date})).sort((a,b)=>b.date.localeCompare(a.date));
@@ -674,8 +728,8 @@ form(){const f=S.form,nw=f.cn!==undefined,t=nw?{unit:'',name:f.cn}:T[f.t],h=nw?'
 const VM={ul:'ul',vn:'vn',ti:'ti',sh:'sh',ev:'ev',eu:'eu',es:'sh',ra:'ra',fl:'fi',sb:'sb',tn:'lt',cl:'cl',gn:'ge',sp:'sp',sf:'sx',rh:'rj',rj:'rj',rt:'rt',be:'bl',go:'gw',pt:'pt',sk:'sc',hr:'hm',xup:'ul'};
 const vid=k=>{const t=T[k];if(t.video)return t.video;const c=FD.T[VM[k]]?.[8];if(c)return'https://youtu.be/'+c;for(const x of[...(t.base||[]),...(t.pick||[])]){const v=vid(x);if(v)return v}return''};
 const vBox=k=>{const t=T[k],v=vid(k),ch=t.g==='패키지'&&v?[...(t.base||[]),...(t.pick||[])].find(x=>vid(x)===v):k;return `<a class="card" style="color:inherit;text-decoration:none;gap:2px" href="${v||(t.ext?LINK.yt+'/search?query='+encodeURIComponent(t.name.split(' · ')[0]):LINK.yt)}" target="_blank" rel="noopener"><span class="s">닥터마이미 · 유튜브</span><b>${v?`원장님이 설명하는 ${T[ch].name}`:t.ext?`${t.name.split(' · ')[0]} 영상 찾아보기`:'원장님 영상 보러 가기'} ›</b></a>`};
-const careNow=i=>{const n=-diff(i.date),k=n<1?'오늘':n<=7?'3일':'3~4주';return T[i.t].care[k].map(([,x])=>`<div class="tip"><b>${T[i.t].name}</b> ${x}</div>`).join('')};
-const careBox=k=>{const c=T[k].care;if(!c)return T[k].ext?'<span class="s">홈케어는 시술받은 병원의 안내를 따라 주세요.</span>':'<span class="s">홈케어 문구 준비 중이에요. 원장님이 검토한 문구가 들어올 자리예요.</span>';const on=S.care[k]||'오늘';return `<div class="three tabs">${Object.keys(c).map(x=>`<button data-a="care" data-t="${k}" data-k="${x}" aria-pressed="${x===on}">${x}</button>`).join('')}</div>${c[on].map(([a,x])=>`<div style="display:flex;gap:10px"><b style="flex:none;color:${a==='피해요'?'var(--rose)':'var(--deep)'}">${a}</b><span>${x}</span></div>`).join('')}<span class="s">원장님 검토 전 초안 · 불편한 증상은 병원에 문의해 주세요</span>`};
+const careNow=i=>{const n=-diff(i.date),k=n<1?'오늘':'1주',L=(T[i.t].care[k]||[]).slice(0,3);return L.map(([,x])=>`<div class="tip"><b>${T[i.t].name}</b> ${x}</div>`).join('')};
+const careBox=k=>{const c=T[k].care;if(!c)return T[k].ext?'<span class="s">홈케어는 시술받은 병원의 안내를 따라 주세요.</span>':'<span class="s">홈케어 문구 준비 중이에요. 원장님이 검토한 문구가 들어올 자리예요.</span>';const on=S.care[k]||'오늘';return `<div class="three tabs">${Object.keys(c).map(x=>`<button data-a="care" data-t="${k}" data-k="${x}" aria-pressed="${x===on}">${x}</button>`).join('')}</div>${c[on].map(([a,x])=>`<div style="display:flex;gap:10px"><b style="flex:none;color:${a==='피해요'||a==='연락해요'?'var(--rose)':'var(--deep)'}">${a}</b><span>${x}</span></div>`).join('')}<span class="s">병원 「시술 후 주의사항」 안내문과 같은 내용이에요. 처방이나 따로 안내받은 내용이 있으면 그걸 따라 주세요.</span>${on==='연락해요'?`<a class="b" href="tel:025632332">병원에 전화하기 02-563-2332</a>`:''}`};
 const steps=a=>a.map((x,i)=>`<div class="step"><span class="num">${i+1}</span><span>${x}</span></div>`).join('');
 /* 아이폰 사파리 주소창 왼쪽 버튼 모양: 가로줄 세 개, 맨 아래 줄이 짧음 */
 const MENU='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2E332D" stroke-width="2.2" stroke-linecap="round" role="img" aria-label="가로줄 세 개 버튼" style="vertical-align:-6px;margin:0 2px"><path d="M4 6.5h16M4 12h16M4 17.5h10"/></svg>';
