@@ -207,6 +207,7 @@ const T={
  pt:{g:'레이저·여드름',name:'골드PTT',unit:'',next:fixed(null)},
  hr:{g:'레이저·여드름',name:'제모',unit:'',next:fixed(null)},
  sp:{g:'레이저·여드름',name:'점 제거',unit:'개',next:fixed(null)},
+ co:{g:'레이저·여드름',name:'CO2 레이저',unit:'개',kw:'점 사마귀 비립종 씨오투',next:fixed(null),none:1},
  bt:{g:'레이저·여드름',name:'바디 토닝·색소',unit:'',next:fixed(null)},
  ls:{g:'레이저·여드름',name:'레이저',unit:'',next:fixed(null)},
  cm:{g:'관리',name:'내맘대로 관리',unit:'',next:fixed(null)},
@@ -290,7 +291,7 @@ const HC={
 const HC_ADD={xca:['1주',['피해요','종아리 시술 후에는 하이힐을 피해 주세요.']],xtr:['1주',['피해요','승모근 시술 후에는 무거운 짐을 피해 주세요.']],hy:['1주',['기억해요','다한증 보톡스는 땀이 줄어드는 데 1~2주 정도 걸려요.']],
  sb:['1주',['피해요','스킨보톡스는 열에 약한 약이라 1주간 찜질방·사우나를 꼭 피해 주세요.']],jv:['연락해요',['연락해요','드물게 몇 주 뒤 피부 아래 작은 알갱이가 만져질 수 있어요. 만져지거나 붉게 올라오면 내원해 주세요.']],go:['연락해요',['연락해요','드물게 몇 주 뒤 피부 아래 작은 알갱이가 만져질 수 있어요. 만져지거나 붉게 올라오면 내원해 주세요.']],
  ex:['오늘',['피해요','당일은 시술 후 발라 드린 제품 외에는 바르지 마세요. 2~3일 정도 붉고 거칠거나 작은 점 딱지가 보일 수 있고, 1주간 스크럽·필링제·레티놀·고농도 비타민C는 쉬어 주세요.']]};
-const HC_MAP={lift:'vn ev ul eu ti sh es',laser:'tn cl gn ak al bt ls qe qf qg qh',sylf:'sf qa qb qc qd',spot:'sp',hair:'hr',botox:'wb mb sl xtr xca hy',filler:'fl',hya:'hd',
+const HC_MAP={lift:'vn ev ul eu ti sh es',laser:'tn cl gn ak al bt ls qe qf qg qh',sylf:'sf qa qb qc qd',spot:'sp co',hair:'hr',botox:'wb mb sl xtr xca hy',filler:'fl',hya:'hd',
  boost:'sb rh rj jv js rt go be wp ra ex pd ql mx',thread:'th',care:'cm mn ld aq sk cr so vi ij qm',peel:'pe qi',acne:'pt qj qk',body:'bi'};
 for(const[c,ks]of Object.entries(HC_MAP))for(const k of ks.split(' ')){if(!T[k])continue;const o=JSON.parse(JSON.stringify(HC[c]));const a=HC_ADD[k];if(a)o[a[0]].push(a[1]);T[k].care=o}
 /* 우리 병원에서 안 하는 시술: 손님이 직접 기록할 때만 나옴(직원 화면·QR에는 안 나옴). 주기는 조사한 보통 값, 손님이 바꿀 수 있음
@@ -309,7 +310,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1222-193ee';
+const VER='1222-997af';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://nasida.co.kr/#';
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
