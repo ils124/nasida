@@ -309,7 +309,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1222-f458c';
+const VER='1222-c8f1a';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://nasida.co.kr/#';
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -837,7 +837,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet)A.close()});
 /* ── 숫자 통계: 기록 내용·이름·날짜는 보내지 않고 「무슨 일이 있었다」만 우리 서버로. nasida.co.kr에서만.
    원장님·직원 시험 폰은 nasida.co.kr/?nocnt 로 한 번 열면 그 폰은 안 셈 ── */
 const ST=(()=>{const K='nasida.st.',g=k=>{try{return localStorage.getItem(K+k)}catch{return'1'}},p=(k,v)=>{try{localStorage.setItem(K+k,v)}catch{}};
- const q=new URLSearchParams(location.search);if(q.has('nocnt')){p('off','1');history.replaceState(null,'',location.pathname+location.hash)}
+ const q=new URLSearchParams(location.search);if(q.has('nocnt'))p('off','1');
  const on=location.hostname==='nasida.co.kr'&&g('off')!=='1'&&!/bot|crawl|spider|preview|headless/i.test(navigator.userAgent);
  const send=(e,v)=>{if(!on)return;try{navigator.sendBeacon('https://mymeclinic.com/myme_cnt.php',new URLSearchParams({e,v:v||''}))}catch{}};
  const once=(k,e,v)=>{if(g(k))return;p(k,'1');send(e,v)};
