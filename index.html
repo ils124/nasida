@@ -234,7 +234,7 @@ const T={
  qi:{g:'패키지',name:'필링 + 레블라이트 토닝',base:['pe','tn'],tot:5,next:fixed(null)},
  qj:{g:'패키지',name:'여드름 5주 패키지',al:/여드름5주/,base:[],pick:['pt','aq'],tot:5,next:fixed(null)},
  qk:{g:'패키지',name:'여드름 + 자국 패키지',al:/여드름\+?자국/,base:[],pick:['pt','sf'],tot:7,next:fixed(null)},
- ql:{g:'패키지',name:'스킨부스터 TOP3 PICK',al:/top3|탑3|스킨부스터픽/,base:[],pick:['go','rt','rh'],tot:3,next:inc(1)},
+ ql:{g:'패키지',name:'스킨부스터 TOP3 PICK',al:/top3|탑3|스킨부스터픽/,base:[],pick:['go','rt','rh'],tot:3,next:(n,t)=>n&&n<t?1:6},
  mx:{g:'패키지',name:'내맘대로 무통스킨부스터',al:/내맘대로?(무통)?스킨부스터|무통스킨부스터/,base:[],pick:['ex','rj','rh','js'],tot:5,next:fixed(null)},
  qm:{g:'패키지',name:'여드름 스케일링 패키지',base:['sk'],multi:['aq','gn','ld','sf','ij'],tot:5,next:fixed(null)}
 };
@@ -254,7 +254,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'http://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1222-ab3aa';
+const VER='1222-4573b';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://link.mymeclinic.com/nasida/#';   // 연습용 주소. 손님 공개 전에 전용 주소로 바꿀 것
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
