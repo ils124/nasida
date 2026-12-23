@@ -316,7 +316,7 @@ for(const[k,g,name,unit,a,b,kw]of[
 const groups=on=>[...new Set(own().map(([,x])=>x.g))].map(g=>`<div class="s" style="width:100%;margin-top:6px">${g}</div>`+own().filter(([,x])=>x.g===g).map(([k,x])=>`<button data-a="pick" data-k="${k}" aria-pressed="${on(k)}">${x.name}</button>`).join('')).join('');
 
 const LINK={book:'https://m.booking.naver.com/booking/13/bizes/767835',kakao:'https://pf.kakao.com/_GSMxlxj',yt:'https://www.youtube.com/@DR.MYMEtv',ig:'https://www.instagram.com/mymeclinic',ev:'https://mymeclinic.com/bbs/board.php?bo_table=10_4'};
-const VER='1223-5bb12';
+const VER='1223-fba89';
 const REAL=true;   // build.py가 손님 앱을 만들 때 true로 바꿈
 const BASE='https://nasida.co.kr/#';
 const KEY=REAL?'nasida.v1':'nasida.proto.v1';
@@ -675,7 +675,7 @@ log(){const g={};for(const i of D.items)(g[i.v]??=[]).push(i);
  const y=String(new Date().getFullYear()),yr=vs.filter(v=>v.date.startsWith(y));
  const left=latest().reduce((s,{i})=>s+(i.n?i.total-i.n:0),0),P=passes()[0];let m='';
  return `<div class="hd"><h2 class="t">내 시술 기록</h2></div><div class="bd"><div class="${P?'three':'two'} stats"><div class="st"><span class="s">올해 방문</span><b>${new Set(yr.map(v=>v.date)).size}</b></div><div class="st"><span class="s">남은 회차</span><b>${left}</b></div>${P?`<button class="st" data-a="go" data-s="pass"><span class="s">금액권 잔액 ›</span><b style="font-size:22px;line-height:1.8">${Number(P.bal).toLocaleString('ko-KR')}</b></button>`:''}</div>
- ${D.items.length?`<div class="hl" style="border-top:0"><button data-a="cost"><span><b>올해 시술 비용</b></span><em>${paySum(D.items.filter(i=>i.date.startsWith(y)))?payT(paySum(D.items.filter(i=>i.date.startsWith(y)))):'적어 보기'} ›</em></button></div>`:''}
+ 
  <div class="three tabs">${[["","목록"],["1","달력"],["y","일 년"]].map(([k,n])=>`<button data-a="lv" data-k="${k}" aria-pressed="${(S.cv||"")===k}">${n}</button>`).join("")}</div>
  ${S.cv==='y'?bars12():S.cv?month(vs):(S.all?vs:vs.slice(0,10)).map(v=>{const k=v.date.slice(0,7),h=k!==m?`<div class="lb s">${k.slice(0,4)===y?'':k.slice(0,4)+'년 '}${+k.slice(5)}월</div>`:'';m=k;return h+visit(v)}).join('')+(vs.length>10&&!S.all?`<button class="b" data-a="all">이전 기록 ${vs.length-10}번 더 보기</button>`:'')||'<div class="card">아직 기록이 없어요.</div>'}</div>${nav()}`},
 event(){const on=evOn(),left=on?diff(EV.end):0,M=evMine();try{if(on)localStorage.setItem('nasida.evSeen',EV.title+EV.end)}catch{}
@@ -707,7 +707,7 @@ detail({k}){const L=of(k),t=T[k],i=L[0];if(!i)return head(t.name)+'<div class="b
  const iv=ivName(ivOf(i)),rows=S.dm===k?L:L.slice(0,6),third=i.n&&i.n<i.total?['남은 회차',`${i.total-i.n}회`]:iv?['보통 간격',iv]:null;
  return head(nm(i))+`<div class="bd"><div class="${third?'three':'two'} stats sm"><div class="st"><span class="s">받은 기록</span><b>${L.length}번</b></div><div class="st"><span class="s">마지막</span><b>${agoI(i)}</b></div>${third?`<div class="st"><span class="s">${third[0]}</span><b>${third[1]}</b></div>`:''}</div>
  <div class="tl"><div class="tn"><span class="s">${i.next?'내가 정한 다음 날짜':'다음 시기'}</span><div class="row"><b>${at?abt(i,at):isL(k)?'병원에서 안내해 드려요':T[k]?.none?'정해진 주기는 없어요':'아직 안 정했어요'}</b><button class="b" data-a="sheet" data-k="next" data-t="${k}">${gone?'새 날짜 정하기':at?'날짜 바꾸기':'날짜 적기'}</button></div></div>
- ${rows.map((x,j)=>{const p=L[j+1],a=amt(x);return `<button class="tr1" data-a="edit" data-k="${x.id}"><span class="row"><b>${dOf(x)}</b>${x.pay?`<span class="s">${payT(x.pay)}</span>`:''}</span><span><span class="fn">${esc(nm(x))}</span>${a?' '+amtH(x):''}</span><span class="s">${esc(x.clinic)||'달만 적어 둔 기록'}</span></button>${p&&gapT(p,x)?`<span class="tg">${gapT(p,x)} 만에</span>`:''}`}).join('')}</div>
+ ${rows.map((x,j)=>{const p=L[j+1],a=amt(x);return `<button class="tr1" data-a="edit" data-k="${x.id}"><span class="row"><b>${dOf(x)}</b></span><span><span class="fn">${esc(nm(x))}</span>${a?' '+amtH(x):''}</span><span class="s">${esc(x.clinic)||'달만 적어 둔 기록'}</span></button>${p&&gapT(p,x)?`<span class="tg">${gapT(p,x)} 만에</span>`:''}`}).join('')}</div>
  ${L.length>rows.length?`<button class="b" data-a="dmore" data-k="${k}">이전 기록 ${L.length-rows.length}개 더 보기</button>`:''}<p class="s">기록을 누르면 고치거나 지울 수 있어요.</p>
  ${at&&!gone?calBtn(i,k):''}
  ${t.care?`<div class="lb">홈케어</div><div class="card">${careBox(k)}</div>`:''}
@@ -757,8 +757,7 @@ form(){const f=S.form,nw=f.cn!==undefined,t=nw?{unit:'',name:f.cn}:T[f.t],h=nw?'
  ${f.iv==='d'?`<label class="f">다음에 받을 날<input type="date" id="f-nx" data-f="nx" min="${today()}" value="${esc(f.nx||'')}"></label>`:''}
  <div class="two">${!nw&&pks(f)?'':`<label class="f">제품·부위 (선택)<input id="f-product" data-f="product" maxlength="40" value="${esc(f.product)}"></label>`}${t.noAmt?'':`<label class="f">${t.unit?`양 (${t.unit}, 선택)`:'양 (선택)'}<input id="f-amount" data-f="amount" maxlength="8" value="${esc(f.amount)}"></label>`}</div>
  <div class="two"><label class="f">총 회차 (선택)<input id="f-total" data-f="total" inputmode="numeric" maxlength="2" value="${esc(f.total)}"></label><label class="f">이번 회차<input id="f-n" data-f="n" inputmode="numeric" maxlength="2" value="${esc(f.n)}"></label></div>
- <label class="f">병원 (선택)<input id="f-clinic" data-f="clinic" maxlength="30" placeholder="다른 병원도 괜찮아요" value="${esc(f.clinic)}"></label>
- <label class="f">비용 (만원, 선택)<input id="f-pay" data-f="pay" inputmode="decimal" maxlength="8" placeholder="예: 35" value="${esc(f.pay??'')}"><span class="s">나만 봐요. 이 휴대폰에만 저장돼요.</span></label></div>
+ <label class="f">병원 (선택)<input id="f-clinic" data-f="clinic" maxlength="30" placeholder="다른 병원도 괜찮아요" value="${esc(f.clinic)}"></label></div>
  <div class="ft">${f.id?`<button class="b x" data-a="sheet" data-k="del">지우기</button>`:''}<button class="b p" data-a="saveForm">저장</button></div>`}
 };
 /* 시술 → 점수표(홈페이지와 같은 것)에 연결된 닥터마이미 영상 */
